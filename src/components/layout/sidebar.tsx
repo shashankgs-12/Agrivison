@@ -16,6 +16,7 @@ import {
   FileBarChart,
   Settings,
   ChevronLeft,
+  MessageSquareText,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useUIStore } from "@/stores/ui-store";
@@ -45,6 +46,7 @@ export const NAV_ITEMS = [
   { name: "Irrigation Advisor", href: "/irrigation", icon: Droplets },
   { name: "Fertilizer Advisor", href: "/fertilizer", icon: FlaskConical },
   { name: "Reports", href: "/reports", icon: FileBarChart },
+  { name: "Feedback", href: "/feedback", icon: MessageSquareText },
   { name: "Settings", href: "/settings", icon: Settings },
 ];
 
@@ -129,7 +131,7 @@ export function Sidebar() {
                       : "text-zinc-500 group-hover:text-zinc-700 dark:text-zinc-400 dark:group-hover:text-zinc-200"
                   )}
                 />
-                {sidebarOpen && <span>{copy.nav[NAV_KEY_BY_HREF[item.href]]}</span>}
+                {sidebarOpen && <span>{item.href === "/feedback" ? "Feedback" : copy.nav[NAV_KEY_BY_HREF[item.href]]}</span>}
               </Link>
             );
           })}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -11,12 +11,11 @@ import {
   Globe,
   Menu,
   Check,
-  Sun,
-  Moon,
   ShieldAlert,
   User as UserIcon,
   LogOut,
   ChevronDown,
+  MessageSquareText,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -27,19 +26,35 @@ import { useLanguage } from "@/hooks/use-language";
 import { getUiText } from "@/lib/i18n/localization";
 import { useAuthStore } from "@/stores/auth-store";
 import { useDiseaseRecords } from "@/hooks/use-history";
+import { useFarms } from "@/hooks/use-farms";
+import { useCrops } from "@/hooks/use-crops";
+
+type HeaderSearchResult = {
+  id: string;
+  title: string;
+  subtitle: string;
+  href: string;
+  kind: "Farm" | "Crop";
+};
 
 export function Header() {
   const router = useRouter();
-  const { toggleMobileMenu, theme, toggleTheme } = useUIStore();
+  const { toggleMobileMenu } = useUIStore();
   const { preferences, setAppLanguage } = useLanguageStore();
   const { language } = useLanguage();
   const copy = getUiText(language);
   const { user, logout } = useAuthStore();
   const { diseaseRecords } = useDiseaseRecords();
+  const { farms, loading: farmsLoading } = useFarms();
+  const { crops, loading: cropsLoading } = useCrops();
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showLangMenu, setShowLangMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showSearchResults, setShowSearchResults] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchFormRef = useRef<HTMLFormElement>(null);
 
   const currentLang = SUPPORTED_LANGUAGES.find(
     (l) => l.code === preferences.dashboard
@@ -52,6 +67,38 @@ export function Header() {
   const activeAlerts = diseaseRecords.filter(
     (r) => r.severity === "critical" || r.severity === "high"
   );
+  const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
+  const searchResults = useMemo<HeaderSearchResult[]>(() => {
+    if (!normalizedSearch) return [];
+
+    const farmResults = farms
+      .filter((farm) =>
+        [farm.name, farm.location, farm.crop, farm.soilType]
+          .some((value) => value?.toLocaleLowerCase().includes(normalizedSearch))
+      )
+      .map((farm) => ({
+        id: `farm-${farm.id}`,
+        title: farm.name,
+        subtitle: `${farm.location} · ${farm.area} acres`,
+        href: `/farms/${encodeURIComponent(farm.id)}`,
+        kind: "Farm" as const,
+      }));
+
+    const cropResults = crops
+      .filter((crop) =>
+        [crop.name, crop.variety, crop.farmName, crop.growthStage]
+          .some((value) => value?.toLocaleLowerCase().includes(normalizedSearch))
+      )
+      .map((crop) => ({
+        id: `crop-${crop.id}`,
+        title: crop.name,
+        subtitle: `${crop.farmName} · ${crop.growthStage}`,
+        href: `/crops/${encodeURIComponent(crop.id)}`,
+        kind: "Crop" as const,
+      }));
+
+    return [...farmResults, ...cropResults].slice(0, 8);
+  }, [crops, farms, normalizedSearch]);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -67,6 +114,46 @@ export function Header() {
     }
   };
 
+  const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!normalizedSearch) {
+      searchInputRef.current?.focus();
+      return;
+    }
+
+    setShowSearchResults(true);
+    const firstResult = searchResults[0];
+    if (firstResult) {
+      router.push(firstResult.href);
+      setSearchTerm("");
+      setShowSearchResults(false);
+    }
+  };
+
+  const openSearchResult = (result: HeaderSearchResult) => {
+    router.push(result.href);
+    setSearchTerm("");
+    setShowSearchResults(false);
+  };
+
+  useEffect(() => {
+    const closeSearchOnOutsideClick = (event: MouseEvent) => {
+      if (!searchFormRef.current?.contains(event.target as Node)) {
+        setShowSearchResults(false);
+      }
+    };
+    const closeSearchOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowSearchResults(false);
+    };
+
+    document.addEventListener("mousedown", closeSearchOnOutsideClick);
+    document.addEventListener("keydown", closeSearchOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeSearchOnOutsideClick);
+      document.removeEventListener("keydown", closeSearchOnEscape);
+    };
+  }, []);
+
   return (
     <header className="glass-chrome h-16 border-b border-slate-200 bg-white/90 backdrop-blur-md sticky top-0 z-30 px-3 md:px-6 flex items-center justify-between gap-2 sm:gap-4 dark:bg-slate-900/90 dark:border-slate-800">
       {/* Left: Mobile Toggle & Search Bar */}
@@ -80,37 +167,84 @@ export function Header() {
         </button>
 
         {/* Search Bar */}
-        <div className="relative w-full min-w-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 dark:text-slate-400" />
+        <form
+          ref={searchFormRef}
+          onSubmit={handleSearchSubmit}
+          role="search"
+          className="relative w-full min-w-0"
+        >
+          <button
+            type="submit"
+            aria-label="Search farms and crops"
+            className="absolute left-1.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-700/70 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+          >
+            <Search className="h-4 w-4" />
+          </button>
           <input
+            ref={searchInputRef}
             type="text"
+            value={searchTerm}
+            onChange={(event) => {
+              setSearchTerm(event.target.value);
+              setShowSearchResults(true);
+            }}
+            onFocus={() => setShowSearchResults(true)}
             placeholder={copy.header.search}
-            className="w-full h-9 pl-9 pr-3 text-xs md:text-sm bg-slate-100 border border-transparent rounded-full text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-emerald-500 focus:outline-none transition-all dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
+            autoComplete="off"
+            aria-label={copy.header.search}
+            aria-expanded={showSearchResults && Boolean(normalizedSearch)}
+            aria-controls="header-search-results"
+            className="h-10 w-full rounded-full border border-white/5 bg-slate-800/80 pl-11 pr-4 text-xs text-slate-100 outline-none transition-colors placeholder:text-slate-400 hover:border-emerald-500/20 focus:border-emerald-400/50 focus:bg-slate-800/80 focus:ring-2 focus:ring-emerald-500/20 md:text-sm"
           />
-        </div>
+          {showSearchResults && normalizedSearch && (
+            <div
+              id="header-search-results"
+              role="listbox"
+              aria-label="Farm and crop search results"
+              className="liquid-glass-panel absolute left-0 right-0 top-full z-[60] mt-2 max-h-80 overflow-y-auto rounded-2xl border border-emerald-500/20 bg-slate-900/95 p-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl"
+            >
+              {searchResults.length > 0 ? (
+                <>
+                  <p className="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                    Matching farms and crops
+                  </p>
+                  {searchResults.map((result) => (
+                    <button
+                      key={result.id}
+                      type="button"
+                      role="option"
+                      aria-selected="false"
+                      onClick={() => openSearchResult(result)}
+                      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-emerald-500/10 focus-visible:bg-emerald-500/10 focus-visible:outline-none"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-semibold text-slate-100">{result.title}</span>
+                        <span className="block truncate pt-0.5 text-[10px] text-slate-400">{result.subtitle}</span>
+                      </span>
+                      <span className="shrink-0 rounded-full border border-emerald-400/15 bg-emerald-400/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-emerald-300">
+                        {result.kind}
+                      </span>
+                    </button>
+                  ))}
+                </>
+              ) : farmsLoading || cropsLoading ? (
+                <p role="status" className="px-3 py-4 text-xs text-slate-400">Loading your farms and crops…</p>
+              ) : (
+                <p className="px-3 py-4 text-xs text-slate-400">No farms or crops match “{searchTerm.trim()}”.</p>
+              )}
+            </div>
+          )}
+        </form>
+        <Link href="/feedback" className="hidden shrink-0 items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 sm:inline-flex dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200" aria-label="Add feedback"><MessageSquareText className="h-4 w-4"/><span className="hidden lg:inline">Add feedback</span><span className="lg:hidden">Feedback</span></Link>
       </div>
 
-      {/* Right: Location, Theme Toggle, Language Selector, Notifications, User Avatar */}
+      {/* Right: Location, Language Selector, Notifications, User Avatar */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         {/* Location Indicator */}
         <div className="hidden lg:flex items-center gap-1.5 text-xs text-slate-700 bg-slate-100 px-3 py-1.5 rounded-full dark:bg-slate-800 dark:text-slate-200 font-medium">
           <MapPin className="h-3.5 w-3.5 text-emerald-600" />
           <span className="font-semibold">{user?.location || "Mandya District, KA"}</span>
         </div>
-
-        {/* Theme Toggle Button */}
-        <button
-          onClick={toggleTheme}
-          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
-          title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-          aria-label="Toggle color theme"
-        >
-          {theme === "dark" ? (
-            <Sun className="h-4 w-4 text-amber-400" />
-          ) : (
-            <Moon className="h-4 w-4 text-slate-700" />
-          )}
-        </button>
 
         {/* Language Dropdown */}
         <div className="relative">

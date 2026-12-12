@@ -42,7 +42,7 @@
 }
 
 @theme inline {
-  /* Shared semantic colors adapt to the persisted light/dark theme. */
+  /* Shared semantic colors for the fixed Forest Night theme. */
   --color-primary: var(--accent-primary);
   --color-primary-dark: var(--accent-primary-hover);
   --color-primary-light: var(--accent-primary-soft);
@@ -93,55 +93,6 @@
    ============================================ */
 
 :root {
-  color-scheme: light;
-  --bg-canvas: #f5f7f4;
-  --bg-chrome: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #f0f4f1;
-  --border-subtle: #dce5df;
-  --border-accent: rgb(21 128 61 / 0.28);
-  --accent-primary: #15803d;
-  --accent-primary-hover: #166534;
-  --accent-primary-soft: #e8f3eb;
-  --accent-amber: #d97706;
-  --accent-sky: #0284c7;
-  --text-primary: #0f1f17;
-  --text-secondary: #4b6358;
-  --text-muted: #64786d;
-  --background: var(--bg-canvas);
-  --foreground: var(--text-primary);
-  --surface: var(--bg-surface);
-  --border-color: var(--border-subtle);
-
-  /* Warm, green-shifted neutral palette for light mode. */
-  --color-slate-50: #f5f7f4;
-  --color-slate-100: #edf2ee;
-  --color-slate-200: #dce5df;
-  --color-slate-300: #c5d2c9;
-  --color-slate-400: #91a297;
-  --color-slate-500: #718579;
-  --color-slate-600: #4b6358;
-  --color-slate-700: #344c3e;
-  --color-slate-800: #20372a;
-  --color-slate-900: #14251b;
-  --color-slate-950: #0a110e;
-  --color-zinc-50: #f5f7f4;
-  --color-zinc-100: #edf2ee;
-  --color-zinc-200: #dce5df;
-  --color-zinc-300: #c5d2c9;
-  --color-zinc-400: #91a297;
-  --color-zinc-500: #718579;
-  --color-zinc-600: #4b6358;
-  --color-zinc-700: #344c3e;
-  --color-zinc-800: #20372a;
-  --color-zinc-900: #14251b;
-  --color-zinc-950: #0a110e;
-  --color-emerald-500: #16a34a;
-  --color-emerald-600: #15803d;
-  --color-emerald-700: #166534;
-}
-
-.dark {
   color-scheme: dark;
   --bg-canvas: #0a110e;
   --bg-chrome: #0e1713;
@@ -162,8 +113,7 @@
   --surface: var(--bg-surface);
   --border-color: var(--border-subtle);
 
-  /* Rebase the existing Tailwind neutral utilities so all current routes
-     inherit the same forest surfaces without changing component behavior. */
+  /* Rebase the existing Tailwind neutral utilities to the forest palette. */
   --color-black: var(--bg-canvas);
   --color-slate-50: var(--bg-surface);
   --color-slate-100: var(--bg-surface-elevated);
@@ -201,6 +151,10 @@
   --color-emerald-500: #34d399;
   --color-emerald-600: #10b981;
   --color-emerald-700: #059669;
+}
+
+.dark {
+  color-scheme: dark;
 }
 
 /* Some older pages use text and background utilities from the same neutral
@@ -260,13 +214,6 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-}
-
-:root:not(.dark) :is(
-  [class~="min-h-screen"][class~="bg-white"],
-  [class~="min-h-dvh"][class~="bg-white"]
-) {
-  background-color: var(--bg-canvas);
 }
 
 @media (prefers-reduced-motion: reduce) {

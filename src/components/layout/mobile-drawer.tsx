@@ -19,6 +19,7 @@ import {
   X,
   User as UserIcon,
   LogOut,
+  MessageSquareText,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useUIStore } from "@/stores/ui-store";
@@ -51,6 +52,7 @@ const MOBILE_DRAWER_NAV = [
   { name: "Irrigation Advisor", href: "/irrigation", icon: Droplets },
   { name: "Fertilizer Advisor", href: "/fertilizer", icon: FlaskConical },
   { name: "Reports", href: "/reports", icon: FileBarChart },
+  { name: "Feedback", href: "/feedback", icon: MessageSquareText },
   { name: "Settings", href: "/settings", icon: Settings },
   { name: "My Profile", href: "/profile", icon: UserIcon },
 ];
@@ -177,7 +179,7 @@ export function MobileDrawer() {
                         : "text-zinc-500 group-hover:text-zinc-800 dark:text-zinc-400 dark:group-hover:text-zinc-100"
                     )}
                   />
-                  <span>{copy.nav[DRAWER_NAV_KEY_BY_HREF[item.href]]}</span>
+                  <span>{item.href === "/feedback" ? "Feedback" : copy.nav[DRAWER_NAV_KEY_BY_HREF[item.href]]}</span>
                 </Link>
               );
             })}

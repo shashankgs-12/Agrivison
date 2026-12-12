@@ -1,0 +1,61 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { isDemoUserId } from "@/lib/demo/demo-data";
+
+const feedbackSchema = z.object({
+  type: z.enum(["ISSUE", "APPRECIATION"]),
+  description: z.string().trim().min(5).max(5000),
+  image: z.string().max(5_600_000).optional().nullable(),
+  imageType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).optional().nullable(),
+});
+
+export async function POST(request: NextRequest) {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return NextResponse.json({ error: "Sign in to send feedback." }, { status: 401 });
+  try {
+    const parsed = feedbackSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Check your feedback and try again." }, { status: 400 });
+    }
+    const { type, description, image, imageType } = parsed.data;
+    if (image && (!imageType || !/^data:image\/(jpeg|png|webp|gif);base64,/.test(image))) {
+      return NextResponse.json({ error: "Choose a valid image file." }, { status: 400 });
+    }
+    const feedback = await prisma.feedback.create({
+      data: { userId: isDemoUserId(userId) ? null : userId, type, description, imageData: image || null, imageType: image ? imageType : null },
+      select: { id: true, type: true, createdAt: true },
+    });
+    return NextResponse.json({ feedback }, { status: 201 });
+  } catch (error) {
+    console.error("Feedback submission failed", error);
+    return NextResponse.json({ error: "Unable to save feedback right now." }, { status: 500 });
+  }
+}
+
+export async function GET() {
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (session.user.role !== "ADMIN") return NextResponse.json({ error: "Admin access required." }, { status: 403 });
+  const feedback = await prisma.feedback.findMany({
+    orderBy: { createdAt: "desc" },
+    select: { id: true, type: true, description: true, imageData: true, imageType: true, status: true, createdAt: true, user: { select: { name: true, email: true, phone: true } } },
+  });
+  return NextResponse.json({ feedback });
+}
+
+const statusSchema = z.object({ status: z.enum(["NEW", "REVIEWING", "RESOLVED"]) });
+
+export async function PATCH(request: NextRequest) {
+  const session = await auth();
+  if (!session?.user?.id) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  if (session.user.role !== "ADMIN") return NextResponse.json({ error: "Admin access required." }, { status: 403 });
+  const payload = await request.json().catch(() => null);
+  const parsed = z.object({ id: z.string().min(1), status: statusSchema.shape.status }).safeParse(payload);
+  if (!parsed.success) return NextResponse.json({ error: "Invalid feedback status." }, { status: 400 });
+  const feedback = await prisma.feedback.update({ where: { id: parsed.data.id }, data: { status: parsed.data.status }, select: { id: true, status: true } }).catch(() => null);
+  if (!feedback) return NextResponse.json({ error: "Feedback not found." }, { status: 404 });
+  return NextResponse.json({ feedback });
+}

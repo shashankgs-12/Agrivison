@@ -50,6 +50,12 @@ export default function AdminDashboardPage() {
               System Analytics
             </Button>
           </Link>
+          <Link href="/feedback">
+            <Button variant="outline" size="sm">Send Feedback</Button>
+          </Link>
+          <Link href="/admin/feedback">
+            <Button variant="outline" size="sm">Feedback Inbox</Button>
+          </Link>
         </div>
       </div>
 
