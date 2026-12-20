@@ -670,7 +670,7 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
   };
 
   return (
-    <div className={`relative w-full ${height} min-h-[340px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm dark:border-slate-800 ${className}`}>
+    <div className={`relative isolate w-full ${height} min-h-[340px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm dark:border-slate-800 ${className}`}>
       <div ref={containerRef} className="z-0 h-full min-h-[340px] w-full" />
 
       {showNavigationControls && <div className={`absolute left-3 top-3 z-[1001] ${showControls ? "w-[min(22rem,calc(100%-18rem))] max-[639px]:w-[min(22rem,calc(100%-1.5rem))]" : "w-[min(22rem,calc(100%-1.5rem))]"}`}>
@@ -703,7 +703,7 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
         <button type="button" title="Street map with roads and place names" aria-pressed={currentMode === "street"} onClick={() => setCurrentMode("street")} className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2.5 py-1 transition-all ${currentMode === "street" ? "bg-emerald-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400"}`}><MapIcon className="h-3.5 w-3.5" /><span className="hidden sm:inline">Street</span></button>
       </div>}
 
-      {showNavigationControls && <div className="absolute bottom-3 right-3 z-[1000]"><button type="button" onClick={(event) => { event.stopPropagation(); refreshLiveLocation(); }} disabled={locating} aria-label="Refresh live location" title="Refresh live location" className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 text-xs font-bold text-slate-800 shadow-lg transition-colors hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70 dark:border-slate-700 dark:bg-slate-900/95 dark:text-white dark:hover:bg-slate-800">{locating ? <LoaderCircle className="h-4 w-4 animate-spin text-emerald-600" /> : <Locate className="h-4 w-4 text-emerald-600" />}<span>{locating ? "Finding GPS…" : "Refresh location"}</span></button></div>}
+      {showNavigationControls && <div className="absolute bottom-8 right-3 z-[1000]"><button type="button" onClick={(event) => { event.stopPropagation(); refreshLiveLocation(); }} disabled={locating} aria-label="Refresh live location" title="Refresh live location" className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 text-xs font-bold text-slate-800 shadow-lg transition-colors hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70 dark:border-slate-700 dark:bg-slate-900/95 dark:text-white dark:hover:bg-slate-800">{locating ? <LoaderCircle className="h-4 w-4 animate-spin text-emerald-600" /> : <Locate className="h-4 w-4 text-emerald-600" />}<span>{locating ? "Finding GPS…" : "Refresh location"}</span></button></div>}
     </div>
   );
 });

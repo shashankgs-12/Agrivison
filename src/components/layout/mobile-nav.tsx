@@ -44,7 +44,7 @@ export function MobileNav() {
             key={item.href}
             href={item.href}
             className={cn(
-              "flex flex-col items-center justify-center min-h-[48px] min-w-[56px] py-1 px-2 rounded-xl text-[11px] font-semibold transition-all cursor-pointer",
+              "flex flex-1 min-w-0 flex-col items-center justify-center min-h-[48px] py-1 px-0.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer",
               isActive
                 ? "text-emerald-700 font-bold dark:text-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/40"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"

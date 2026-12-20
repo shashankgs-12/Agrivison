@@ -20,6 +20,7 @@ import {
   User as UserIcon,
   LogOut,
   MessageSquareText,
+  Tractor,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useUIStore } from "@/stores/ui-store";
@@ -46,6 +47,7 @@ const MOBILE_DRAWER_NAV = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "My Farms", href: "/farms", icon: Map },
   { name: "Crops", href: "/crops", icon: Sprout },
+  { name: "Rent Equipment", href: "/rent-equipment", icon: Tractor },
   { name: "Disease Scanner", href: "/disease-detection", icon: Scan },
   { name: "Plant ID", href: "/plant-identification", icon: Sparkles },
   { name: "Weather", href: "/weather", icon: CloudSun },
@@ -115,7 +117,7 @@ export function MobileDrawer() {
       {/* Drawer Panel */}
       <div className="relative w-[300px] max-w-[85vw] h-dvh bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800 flex flex-col justify-between shadow-2xl z-10 animate-slide-in-right">
         {/* Header */}
-        <div>
+        <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="h-16 flex items-center justify-between px-4 border-b border-zinc-100 dark:border-zinc-800">
             <Link
               href="/dashboard"
@@ -149,7 +151,7 @@ export function MobileDrawer() {
           </div>
 
           {/* Navigation Items */}
-          <nav className="p-3 space-y-1 overflow-y-auto max-h-[calc(100dvh-8rem)] scrollbar-thin">
+          <nav className="p-3 space-y-1 scrollbar-thin">
             {MOBILE_DRAWER_NAV.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -179,7 +181,7 @@ export function MobileDrawer() {
                         : "text-zinc-500 group-hover:text-zinc-800 dark:text-zinc-400 dark:group-hover:text-zinc-100"
                     )}
                   />
-                  <span>{item.href === "/feedback" ? "Feedback" : copy.nav[DRAWER_NAV_KEY_BY_HREF[item.href]]}</span>
+                  <span>{item.href === "/feedback" || item.href === "/rent-equipment" ? item.name : copy.nav[DRAWER_NAV_KEY_BY_HREF[item.href]]}</span>
                 </Link>
               );
             })}

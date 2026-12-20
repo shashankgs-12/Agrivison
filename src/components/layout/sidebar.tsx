@@ -17,6 +17,7 @@ import {
   Settings,
   ChevronLeft,
   MessageSquareText,
+  Tractor,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useUIStore } from "@/stores/ui-store";
@@ -40,6 +41,7 @@ export const NAV_ITEMS = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "My Farms", href: "/farms", icon: Map },
   { name: "Crops", href: "/crops", icon: Sprout },
+  { name: "Rent Equipment", href: "/rent-equipment", icon: Tractor },
   { name: "Disease Scanner", href: "/disease-detection", icon: Scan },
   { name: "Plant ID", href: "/plant-identification", icon: Sparkles },
   { name: "Weather", href: "/weather", icon: CloudSun },
@@ -131,7 +133,7 @@ export function Sidebar() {
                       : "text-zinc-500 group-hover:text-zinc-700 dark:text-zinc-400 dark:group-hover:text-zinc-200"
                   )}
                 />
-                {sidebarOpen && <span>{item.href === "/feedback" ? "Feedback" : copy.nav[NAV_KEY_BY_HREF[item.href]]}</span>}
+                {sidebarOpen && <span>{item.href === "/feedback" || item.href === "/rent-equipment" ? item.name : copy.nav[NAV_KEY_BY_HREF[item.href]]}</span>}
               </Link>
             );
           })}
