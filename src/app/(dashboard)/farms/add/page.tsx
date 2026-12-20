@@ -23,8 +23,10 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
+import { BrowserPositionSource, assessFix, validateBoundary, type Observation, type Point } from "@/lib/maps/field-survey";
 import { useFarms } from "@/hooks/use-farms";
 import { useWeatherStore } from "@/stores/weather-store";
+import { WaterSources } from "@/components/farms/water-sources";
 
 const GISMapEngine = dynamic(() => import("@/components/maps/gis-map-engine"), {
   ssr: false,
@@ -43,7 +45,7 @@ import {
 } from "@/lib/gis/geo-utils";
 
 type RegistrationMode = "unselected" | "live-gps" | "manual";
-type TrackingStatus = "idle" | "recording" | "paused" | "completed";
+type TrackingStatus = "idle" | "recording" | "paused" | "stopped" | "completed";
 
 export default function AddFarmPage() {
   const router = useRouter();
@@ -56,8 +58,10 @@ export default function AddFarmPage() {
   // Metadata Form State
   const [farmName, setFarmName] = useState("");
   const [locationAddress, setLocationAddress] = useState("");
+  const addressRequestRef=useRef(0);
   const [soilType, setSoilType] = useState("");
   const [waterSource, setWaterSource] = useState("");
+  const [irrigationDetails, setIrrigationDetails] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const requestKeyRef = useRef<string | null>(null);
@@ -75,6 +79,7 @@ export default function AddFarmPage() {
   const [trackingStatus, setTrackingStatus] = useState<TrackingStatus>("idle");
   const [liveTrackPoints, setLiveTrackPoints] = useState<[number, number][]>([]);
   const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
+  const [accuracyLimit, setAccuracyLimit] = useState(25);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<{
     lat: number;
@@ -85,167 +90,126 @@ export default function AddFarmPage() {
   // Manual Mode Polygon Points & Manual Active State
   const [manualPolygonPoints, setManualPolygonPoints] = useState<[number, number][]>([]);
   const [isManualDrawingActive, setIsManualDrawingActive] = useState(false);
-
-  // Refs for tracking timer
-  const trackingIntervalRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Initial GPS detection on page load
-  useEffect(() => {
-    if (typeof navigator !== "undefined" && navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const { latitude, longitude, accuracy } = pos.coords;
-          setCoordinates({ lat: latitude, lng: longitude });
-          setUserLocation({ lat: latitude, lng: longitude, accuracy });
-          setGpsAccuracy(accuracy);
-
-          const addr = await reverseGeocodeAddress(latitude, longitude);
-          setLocationAddress(addr);
-          updateLocation(latitude, longitude, addr);
-        },
-        (err) => {
-          console.warn("Initial GPS fetch warning:", err.message);
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    }
-  }, [updateLocation]);
-
-  // Clean up timers on unmount
-  useEffect(() => {
-    return () => {
-      if (trackingIntervalRef.current) clearInterval(trackingIntervalRef.current);
-    };
-  }, []);
-
-  // ----------------------------------------------------
-  // LIVE GPS TRACKING WORKFLOW (Field Perimeter Walk)
-  // ----------------------------------------------------
-
-  const sampleGPSPosition = useCallback(() => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) return;
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude, longitude, accuracy } = pos.coords;
-        setGpsAccuracy(accuracy);
-        setUserLocation({ lat: latitude, lng: longitude, accuracy });
-
-        // Reject poor accuracy drift points (> 20m)
-        if (accuracy > 20) {
-          console.warn("Skipped low accuracy GPS point:", accuracy);
-          return;
-        }
-
-        const newPoint: [number, number] = [latitude, longitude];
-
-        setLiveTrackPoints((prev) => {
-          if (prev.length > 0) {
-            const last = prev[prev.length - 1];
-            const dist = Math.hypot(last[0] - latitude, last[1] - longitude);
-            if (dist < 0.00001) return prev;
-          }
-          const updated = [...prev, newPoint];
-
-          // Calculate real-time distance walked and area preview
-          const perimRes = calculatePerimeter(updated, false);
-          setDistanceWalkedMeters(perimRes.meters);
-
-          if (updated.length >= 3) {
-            const areaRes = calculateGeodesicArea(updated);
-            const closedPerimRes = calculatePerimeter(updated, true);
-            setAreaAcres(areaRes.acres);
-            setAreaHectares(areaRes.hectares);
-            setPerimeterMeters(closedPerimRes.meters);
-          }
-          return updated;
-        });
-
-        setCoordinates({ lat: latitude, lng: longitude });
-      },
-      (err) => {
-        setGpsError(`GPS Track Error: ${err.message}`);
-      },
-      { enableHighAccuracy: true, timeout: 5000, maximumAge: 1000 }
-    );
-  }, []);
-
-  const handleStartRecording = () => {
-    setGpsError(null);
-    setTrackingStatus("recording");
-    setLiveTrackPoints([]);
-
-    sampleGPSPosition();
-
-    if (trackingIntervalRef.current) clearInterval(trackingIntervalRef.current);
-    trackingIntervalRef.current = setInterval(() => {
-      sampleGPSPosition();
-    }, 2000);
-  };
-
-  const handlePauseRecording = () => {
-    setTrackingStatus("paused");
-    if (trackingIntervalRef.current) {
-      clearInterval(trackingIntervalRef.current);
-      trackingIntervalRef.current = null;
+  const [reviewOpen,setReviewOpen]=useState(false);
+  const [originalFixes,setOriginalFixes]=useState<Observation[]>([]);
+  const sourceRef=useRef(new BrowserPositionSource());
+  const lastFixRef=useRef<Observation|null>(null);
+  const observationsRef=useRef<Observation[]>([]);
+  const rawObservationsRef=useRef<Observation[]>([]);
+  const startedAtRef=useRef<number|null>(null);
+  const elapsedMsRef=useRef(0);
+  const lastSignalAtRef=useRef<number|null>(null);
+  const [elapsed,setElapsed]=useState(0);
+  const [gpsStatus,setGpsStatus]=useState("Waiting for GPS");
+  useEffect(()=>{const source=sourceRef.current;return ()=>source.stop();},[]);
+  useEffect(()=>{
+    if(trackingStatus!=="recording") return;
+    const timer=window.setInterval(()=>{
+      if(startedAtRef.current!==null) setElapsed(Math.floor((elapsedMsRef.current+Date.now()-startedAtRef.current)/1000));
+      if(lastSignalAtRef.current!==null && Date.now()-lastSignalAtRef.current>20000){
+        setGpsStatus("GPS signal lost");
+        setGpsError("No recent GPS fix. Move outdoors and wait, or pause and resume recording.");
+      }
+    },1000);
+    return ()=>window.clearInterval(timer);
+  },[trackingStatus]);
+  const stopSource=()=>{
+    sourceRef.current.stop();
+    if(startedAtRef.current!==null){
+      elapsedMsRef.current+=Date.now()-startedAtRef.current;
+      startedAtRef.current=null;
+      setElapsed(Math.floor(elapsedMsRef.current/1000));
     }
   };
-
-  const handleResumeRecording = () => {
-    setTrackingStatus("recording");
-    if (trackingIntervalRef.current) clearInterval(trackingIntervalRef.current);
-    trackingIntervalRef.current = setInterval(() => {
-      sampleGPSPosition();
-    }, 2000);
-  };
-
-  const handleFinishRecording = async () => {
-    if (trackingIntervalRef.current) {
-      clearInterval(trackingIntervalRef.current);
-      trackingIntervalRef.current = null;
-    }
-
-    if (liveTrackPoints.length < 3) {
-      setGpsError("At least 3 boundary points are required to generate a farm polygon.");
+  const startSource=()=>{
+    if(!navigator.geolocation){
+      setGpsError("This browser does not support GPS. Use manual drawing instead.");
+      setGpsStatus("GPS unavailable");
+      setTrackingStatus("paused");
       return;
     }
-
-    setTrackingStatus("completed");
-
-    const closedPoints = [...liveTrackPoints];
-    const first = closedPoints[0];
-    const last = closedPoints[closedPoints.length - 1];
-    if (first[0] !== last[0] || first[1] !== last[1]) {
-      closedPoints.push([first[0], first[1]]);
-    }
-
-    const areaRes = calculateGeodesicArea(closedPoints);
-    const perimRes = calculatePerimeter(closedPoints, true);
-    const centroid = calculateCentroid(closedPoints);
-    const geoJSON = toGeoJSONPolygon(closedPoints);
-
-    setAreaAcres(areaRes.acres);
-    setAreaHectares(areaRes.hectares);
-    setPerimeterMeters(perimRes.meters);
-    setCoordinates(centroid);
-    setGeoJSONBoundary(geoJSON);
-
-    const address = await reverseGeocodeAddress(centroid.lat, centroid.lng);
-    setLocationAddress(address);
-    updateLocation(centroid.lat, centroid.lng, address);
+    startedAtRef.current=Date.now();
+    lastSignalAtRef.current=Date.now();
+    setGpsError(null);setGpsStatus("Waiting for GPS");
+    sourceRef.current.start(p=>{
+      if(!sourceRef.current.active)return;
+      lastSignalAtRef.current=Date.now();
+      setGpsAccuracy(p.accuracy);
+      if(Number.isFinite(p.lat)&&Number.isFinite(p.lng)) setUserLocation({lat:p.lat,lng:p.lng,accuracy:p.accuracy});
+      if(rawObservationsRef.current.length>=10000){
+        stopSource();setTrackingStatus("paused");setGpsError("Observation limit reached. Review the boundary.");return;
+      }
+      if(Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lng)&&Math.abs(p.lng)<=180&&
+        Number.isFinite(p.accuracy)&&p.accuracy>0&&Number.isFinite(p.timestamp)&&p.timestamp>0){
+        rawObservationsRef.current.push(p);
+      }
+      const quality=assessFix(p,lastFixRef.current,accuracyLimit);
+      if(quality!=="accept") {
+        setGpsStatus(quality==="poor"?"Low accuracy":quality==="jump"?"GPS jump rejected":"Waiting for movement");
+        setGpsError(quality==="poor"?"GPS accuracy is too low. Wait outdoors for a better signal.":quality==="jump"?"Unexpected GPS jump rejected. Wait for a stable fix.":null);
+        return;
+      }
+      if(observationsRef.current.length>=10000){stopSource();setTrackingStatus("paused");setGpsError("Point limit reached. Review the boundary.");return;}
+      observationsRef.current.push(p);
+      lastFixRef.current=p;
+      setGpsError(null);setGpsStatus(p.accuracy<=10?"High accuracy":"Moderate accuracy");
+      if(observationsRef.current.length===1) setCoordinates({lat:p.lat,lng:p.lng});
+      const updated=observationsRef.current.map(f=>[f.lat,f.lng] as Point);
+      setLiveTrackPoints(updated);
+      setDistanceWalkedMeters(calculatePerimeter(updated,false).meters);
+      if(updated.length>=3){const a=calculateGeodesicArea(updated);setAreaAcres(a.acres);setAreaHectares(a.hectares);setPerimeterMeters(calculatePerimeter(updated,true).meters);}
+    },(message,fatal)=>{
+      if(!sourceRef.current.active)return;
+      setGpsError(message);setGpsStatus("GPS signal lost");
+      if(fatal){stopSource();setTrackingStatus("paused");}
+    });
+  };
+  const handleStartRecording=()=>{
+    stopSource();lastFixRef.current=null;observationsRef.current=[];rawObservationsRef.current=[];
+    elapsedMsRef.current=0;
+    setLiveTrackPoints([]);setElapsed(0);setDistanceWalkedMeters(0);
+    setTrackingStatus("recording");startSource();
+  };
+  const handlePauseRecording=()=>{stopSource();setTrackingStatus("paused");};
+  const handleResumeRecording=()=>{setTrackingStatus("recording");startSource();};
+  const handleUndo=()=>{
+    stopSource();setTrackingStatus("paused");
+    observationsRef.current.pop();lastFixRef.current=observationsRef.current.at(-1)??null;
+    const pts=observationsRef.current.map(p=>[p.lat,p.lng] as Point);
+    setLiveTrackPoints(pts);setDistanceWalkedMeters(calculatePerimeter(pts,false).meters);
+    const a=calculateGeodesicArea(pts);setAreaAcres(a.acres);setAreaHectares(a.hectares);setPerimeterMeters(calculatePerimeter(pts,true).meters);
   };
 
-  const handleResetRecording = () => {
-    if (trackingIntervalRef.current) {
-      clearInterval(trackingIntervalRef.current);
-      trackingIntervalRef.current = null;
+
+  const handleFinishRecording=async()=>{
+    stopSource();
+    setTrackingStatus("paused");
+    const problem=validateBoundary(liveTrackPoints);
+    if(problem){setGpsError(problem);return;}
+    if(!window.confirm("Close this boundary for review? You can still adjust its points before saving.")) return;
+    setTrackingStatus("completed");setGpsError(null);setOriginalFixes([...rawObservationsRef.current]);
+    const area=calculateGeodesicArea(liveTrackPoints);
+    const centroid=calculateCentroid(liveTrackPoints);
+    setAreaAcres(area.acres);setAreaHectares(area.hectares);
+    setPerimeterMeters(calculatePerimeter(liveTrackPoints,true).meters);
+    setCoordinates(centroid);setGeoJSONBoundary(toGeoJSONPolygon(liveTrackPoints));
+    const request=++addressRequestRef.current;
+    const address=await reverseGeocodeAddress(centroid.lat,centroid.lng);
+    if(request===addressRequestRef.current){
+      setLocationAddress(address);updateLocation(centroid.lat,centroid.lng,address);
     }
-    setTrackingStatus("idle");
-    setLiveTrackPoints([]);
-    setAreaAcres(0);
-    setAreaHectares(0);
-    setPerimeterMeters(0);
-    setDistanceWalkedMeters(0);
+  };
+  const handleResetRecording=()=>{
+    stopSource();lastFixRef.current=null;observationsRef.current=[];rawObservationsRef.current=[];elapsedMsRef.current=0;
+    setTrackingStatus("idle");setLiveTrackPoints([]);setAreaAcres(0);setAreaHectares(0);
+    setPerimeterMeters(0);setDistanceWalkedMeters(0);setElapsed(0);setGpsError(null);
+    setGeoJSONBoundary(null);setGpsStatus("Waiting for GPS");setOriginalFixes([]);
+    addressRequestRef.current++;setLocationAddress("");
+  };
+  const confirmResetRecording=()=>{
+    if((observationsRef.current.length || liveTrackPoints.length) &&
+      !window.confirm("Discard this recorded boundary? This cannot be undone.")) return;
+    handleResetRecording();
   };
 
   // ----------------------------------------------------
@@ -254,6 +218,7 @@ export default function AddFarmPage() {
 
   const handleManualMapClick = async (coords: { lat: number; lng: number }) => {
     if (selectedMode !== "manual" || !isManualDrawingActive) return;
+    addressRequestRef.current++;setLocationAddress("");
 
     const newPt: [number, number] = [coords.lat, coords.lng];
     const updated = [...manualPolygonPoints, newPt];
@@ -271,21 +236,30 @@ export default function AddFarmPage() {
       setCoordinates(centroid);
       setGeoJSONBoundary(geoJSON);
 
-      const address = await reverseGeocodeAddress(coords.lat, coords.lng);
-      setLocationAddress(address);
     } else {
       setCoordinates({ lat: coords.lat, lng: coords.lng });
-      const address = await reverseGeocodeAddress(coords.lat, coords.lng);
-      setLocationAddress(address);
     }
   };
 
   const handleClearManualPoints = () => {
+    addressRequestRef.current++;setLocationAddress("");
     setManualPolygonPoints([]);
     setAreaAcres(0);
     setAreaHectares(0);
     setPerimeterMeters(0);
     setGeoJSONBoundary(null);
+  };
+
+  const editSurveyPoint=(index:number,axis:0|1,value:string)=>{
+    const n=Number(value);
+    if(!value.trim() || !Number.isFinite(n) || Math.abs(n)>(axis===0?90:180)){setGpsError("Enter a valid coordinate.");return;}
+    addressRequestRef.current++;setLocationAddress("");
+    const points=liveTrackPoints.map((p,i)=>i===index?([axis===0?n:p[0],axis===1?n:p[1]] as Point):p);
+    setLiveTrackPoints(points);
+    const area=calculateGeodesicArea(points);
+    setAreaAcres(area.acres);setAreaHectares(area.hectares);
+    setPerimeterMeters(calculatePerimeter(points,true).meters);
+    setGeoJSONBoundary(toGeoJSONPolygon(points));setCoordinates(calculateCentroid(points));
   };
 
   // ----------------------------------------------------
@@ -315,24 +289,29 @@ export default function AddFarmPage() {
       setSaveError("Complete and lock a GPS walk or plot at least three polygon points before saving the farm.");
       return;
     }
+    const boundaryError=validateBoundary(activeBoundary);
+    if(boundaryError){setSaveError(boundaryError);return;}
 
     setIsSaving(true);
     setSaveError(null);
     requestKeyRef.current ??= crypto.randomUUID();
     try {
+      const location=locationAddress.trim() || await reverseGeocodeAddress(coordinates.lat,coordinates.lng);
       await addFarm({
         name: farmName.trim(),
         area: areaAcres,
         areaHectares,
         perimeterMeters,
-        location: locationAddress.trim() || `${coordinates.lat.toFixed(6)}°, ${coordinates.lng.toFixed(6)}°`,
+        location,
         status: "Healthy",
         soilType: soilType || undefined,
         waterSource: waterSource || undefined,
+        irrigationDetails: irrigationDetails.trim() || undefined,
         coordinates,
         boundary: activeBoundary,
         geoJSONBoundary: geoJSONBoundary as { type: "Polygon"; coordinates: number[][][] },
         surveyMethod: selectedMode === "live-gps" ? "live-gps" : "manual",
+        surveyObservations: selectedMode==="live-gps"?rawObservationsRef.current:undefined,
         requestKey: requestKeyRef.current,
       });
       requestKeyRef.current = null;
@@ -373,13 +352,22 @@ export default function AddFarmPage() {
               Select Boundary Mapping Method
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              For best precision in the field, use live GPS walk mode on your mobile device.
+              Use a mobile device outdoors and keep this page open during the walk.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
             {/* Option 1: Live GPS Boundary Walk (Recommended) */}
             <div
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelectedMode("live-gps");
+                  handleResetRecording();
+                }
+              }}
               onClick={() => {
                 setSelectedMode("live-gps");
                 handleResetRecording();
@@ -398,7 +386,7 @@ export default function AddFarmPage() {
                   🛰️ Record Farm Boundary Using GPS
                 </h3>
                 <p className="text-xs text-emerald-100 leading-relaxed">
-                  Walk around your farm perimeter. GPS automatically records coordinates every 2s, calculates exact land area, and generates GeoJSON boundaries.
+                  Walk around your farm perimeter. GPS records reliable fixes as you walk. Review the boundary and estimated area before saving.
                 </p>
               </div>
 
@@ -409,6 +397,16 @@ export default function AddFarmPage() {
 
             {/* Option 2: Manual Boundary Drawing */}
             <div
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelectedMode("manual");
+                  setIsManualDrawingActive(false);
+                  handleClearManualPoints();
+                }
+              }}
               onClick={() => {
                 setSelectedMode("manual");
                 setIsManualDrawingActive(false);
@@ -480,6 +478,22 @@ export default function AddFarmPage() {
               </button>
             </div>
           )}
+          {selectedMode==="live-gps" && <div className="rounded-xl border border-emerald-900 bg-[#14211b] p-3 text-sm text-zinc-200" role="status">
+            <p>{gpsStatus} · {gpsAccuracy===null?"Waiting for fix":`±${gpsAccuracy.toFixed(0)} m`}</p>
+            {userLocation&&<p className="font-mono text-xs text-zinc-400">{userLocation.lat.toFixed(6)}, {userLocation.lng.toFixed(6)}</p>}
+            {trackingStatus==="completed"&&<button type="button" className="mt-2 text-emerald-300 underline" onClick={()=>setReviewOpen(!reviewOpen)}>{reviewOpen?"Hide point editor":"Review and edit boundary points"}</button>}
+            {trackingStatus==="completed"&&reviewOpen&&<div className="mt-3 max-h-64 space-y-2 overflow-y-auto">{liveTrackPoints.map((p,i)=><div key={i} className="grid grid-cols-[auto_1fr_1fr] items-center gap-2"><span>{i+1}</span>{([0,1] as const).map(axis=><input key={axis+":"+p[axis]} aria-label={`Point ${i+1} ${axis===0?"latitude":"longitude"}`} type="number" step="any" defaultValue={p[axis]} onBlur={e=>editSurveyPoint(i,axis,e.target.value)} className="min-w-0 rounded-lg border border-emerald-900 bg-[#101b16] p-2"/>)}</div>)}</div>}
+            {trackingStatus==="completed"&&reviewOpen&&<details className="mt-2"><summary className="cursor-pointer text-emerald-300">Original GPS observations</summary>
+              <div className="max-h-48 overflow-y-auto font-mono text-xs">{originalFixes.map((p,i)=><p key={i}>{i+1}. {p.lat.toFixed(6)}, {p.lng.toFixed(6)} · ±{p.accuracy.toFixed(1)} m</p>)}</div>
+            </details>}
+          </div>}
+          {selectedMode==="live-gps" && <label className="flex flex-wrap items-center gap-3 text-sm text-slate-300">
+            Maximum accepted GPS error
+            <select value={accuracyLimit} disabled={trackingStatus!=="idle"} onChange={e=>setAccuracyLimit(Number(e.target.value))}
+              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white">
+              {[10,15,25].map(n=><option key={n} value={n}>{n} metres</option>)}
+            </select>
+          </label>}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* GIS Map Canvas */}
@@ -517,7 +531,9 @@ export default function AddFarmPage() {
                     userLocation={userLocation}
                     onMapClick={selectedMode === "manual" ? handleManualMapClick : undefined}
                     onLocationSelect={async ({ lat, lng, label, accuracy }) => {
+                      const request = ++addressRequestRef.current;
                       const address = label === "Current location" ? await reverseGeocodeAddress(lat, lng) : label;
+                      if (request !== addressRequestRef.current) return;
                       setCoordinates({ lat, lng });
                       if (accuracy !== undefined) {
                         setUserLocation({ lat, lng, accuracy });
@@ -531,17 +547,18 @@ export default function AddFarmPage() {
 
                   {/* Option 1: Live GPS Walk Control Bar */}
                   {selectedMode === "live-gps" && (
-                    <div className="relative mt-3 sm:absolute sm:bottom-4 sm:left-4 sm:right-48 sm:mt-0 z-[1000] bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white p-3.5 rounded-2xl shadow-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="relative mt-3 bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white p-3.5 rounded-2xl shadow-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="text-xs font-bold text-emerald-400">
                             {trackingStatus === "recording" && "🔴 Recording Perimeter Walk..."}
                             {trackingStatus === "paused" && "⏸️ Recording Paused"}
+                            {trackingStatus === "stopped" && "Recording stopped · ready to review"}
                             {trackingStatus === "completed" && "✅ Boundary Recorded!"}
                             {trackingStatus === "idle" && "Ready to walk field perimeter"}
                           </span>
                           <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-bold">
-                            {liveTrackPoints.length} Points • {distanceWalkedMeters}m Walked
+                            {liveTrackPoints.length} points · {distanceWalkedMeters}m walked · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")} · {gpsStatus}
                           </span>
                         </div>
                         {areaAcres > 0 && (
@@ -551,7 +568,7 @@ export default function AddFarmPage() {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {trackingStatus === "idle" && (
                           <Button
                             onClick={handleStartRecording}
@@ -573,15 +590,15 @@ export default function AddFarmPage() {
                               <Pause className="h-4 w-4" /> Pause
                             </Button>
                             <Button
-                              onClick={handleFinishRecording}
+                              onClick={()=>{stopSource();setTrackingStatus("stopped");}}
                               className="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-1 shadow-lg"
                             >
-                              <CheckCircle2 className="h-4 w-4" /> Finish
+                              Stop recording
                             </Button>
                           </>
                         )}
 
-                        {trackingStatus === "paused" && (
+                        {(trackingStatus === "paused" || trackingStatus === "stopped") && (
                           <>
                             <Button
                               onClick={handleResumeRecording}
@@ -593,28 +610,20 @@ export default function AddFarmPage() {
                               onClick={handleFinishRecording}
                               className="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-1 shadow-lg"
                             >
-                              <CheckCircle2 className="h-4 w-4" /> Finish
+                              <CheckCircle2 className="h-4 w-4" /> Complete Boundary
                             </Button>
                           </>
                         )}
 
-                        {trackingStatus === "completed" && (
-                          <Button
-                            onClick={handleResetRecording}
-                            variant="outline"
-                            size="sm"
-                            className="text-xs font-bold border-slate-600 text-slate-200 hover:bg-slate-800"
-                          >
-                            Re-record
-                          </Button>
-                        )}
+                        {(trackingStatus === "paused" || trackingStatus === "stopped" || trackingStatus === "recording") && <Button type="button" variant="outline" onClick={handleUndo} disabled={!liveTrackPoints.length}>Undo last point</Button>}
+                        {trackingStatus !== "idle" && <Button type="button" variant="outline" onClick={confirmResetRecording}>Reset recording</Button>}
                       </div>
                     </div>
                   )}
 
                   {/* Option 2: Manual Drawing Activation Toolbar */}
                   {selectedMode === "manual" && (
-                    <div className="relative mt-3 sm:absolute sm:bottom-4 sm:left-4 sm:right-48 sm:mt-0 z-[1000] bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white p-3.5 rounded-2xl shadow-2xl flex items-center justify-between">
+                    <div className="relative mt-3 bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white p-3.5 rounded-2xl shadow-2xl flex items-center justify-between">
                       <div>
                         {!isManualDrawingActive ? (
                           <p className="text-xs font-bold text-amber-400">
@@ -676,7 +685,7 @@ export default function AddFarmPage() {
                   Farm Metadata
                 </h3>
                 <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                  GeoJSON Output
+                  Boundary
                 </span>
               </div>
 
@@ -715,12 +724,15 @@ export default function AddFarmPage() {
 
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 mb-1">
-                    Reverse Geocoded Location
+                    Farm location
                   </label>
                   <input
                     type="text"
                     value={locationAddress}
-                    onChange={(e) => setLocationAddress(e.target.value)}
+                    onChange={(e) => {
+                      addressRequestRef.current++;
+                      setLocationAddress(e.target.value);
+                    }}
                     placeholder="Auto-filled from boundary centroid"
                     className="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white text-[11px]"
                   />
@@ -760,22 +772,13 @@ export default function AddFarmPage() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-slate-700 dark:text-slate-300 mb-1">
-                    Water Source
-                  </label>
-                  <select
-                    value={waterSource}
-                    onChange={(e) => setWaterSource(e.target.value)}
-                    className="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
-                  >
-                    <option value="">Not recorded</option>
-                    <option value="Borewell">Borewell</option>
-                    <option value="Canal">Canal</option>
-                    <option value="River">River</option>
-                    <option value="Rain-fed">Rain-fed</option>
-                  </select>
-                </div>
+                <WaterSources value={waterSource} onChange={setWaterSource} />
+                <label className="block space-y-1 text-slate-300">
+                  Irrigation information
+                  <textarea value={irrigationDetails} maxLength={1000} onChange={(e) => setIrrigationDetails(e.target.value)}
+                    placeholder="e.g. Drip irrigation every three days"
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm text-white focus:ring-2 focus:ring-emerald-500" />
+                </label>
 
                 {saveError && <p role="alert" className="text-sm font-semibold text-rose-600">{saveError}</p>}
                 <Button
@@ -784,7 +787,7 @@ export default function AddFarmPage() {
                   className="w-full py-6 text-base font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/20 rounded-xl mt-2"
                 >
                   <Save className="h-5 w-5 mr-2" />
-                  {isSaving ? "Saving farm…" : "Save GeoJSON Farm to Database"}
+                  {isSaving ? "Saving field…" : "Save Field"}
                 </Button>
               </form>
             </div>

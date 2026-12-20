@@ -3,12 +3,14 @@
 import React from "react";
 import { Bell, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { useDiseaseRecords } from "@/hooks/use-history";
-import { useAuthStore } from "@/stores/auth-store";
+import { useRentalNotifications } from "@/hooks/use-rental-notifications";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 
 export default function NotificationsPage() {
-  const { user } = useAuthStore();
   const { diseaseRecords } = useDiseaseRecords();
+  const { notices, markRead, error } = useRentalNotifications();
+  const [noticeError, setNoticeError] = React.useState("");
 
   return (
     <div className="space-y-6 animate-fade-in max-w-4xl mx-auto">
@@ -25,7 +27,25 @@ export default function NotificationsPage() {
         </div>
       </div>
 
-      {diseaseRecords.length === 0 ? (
+      {notices.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-lg font-bold">Rental updates</h2>
+          {notices.map((notice) => (
+            <div key={notice.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-800/40 p-4">
+              <div>
+                <p className="font-semibold">{notice.message}</p>
+                <time className="text-xs text-slate-500">{new Date(notice.createdAt).toLocaleString()}</time>
+              </div>
+              <div className="flex gap-3 text-sm">
+                <Link href="/rent-equipment" className="text-emerald-600 dark:text-emerald-400">Rental Manager</Link>
+                {!notice.read && <button onClick={() => { void markRead(notice.id).catch(() => setNoticeError("Could not mark the notification as read.")); }}>Mark read</button>}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+      {(error || noticeError) && <p role="alert" className="text-sm text-rose-500">{noticeError || "Rental notifications could not be loaded."}</p>}
+      {diseaseRecords.length === 0 && notices.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center shadow-md dark:bg-slate-900 dark:border-slate-800 space-y-4">
           <div className="h-16 w-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto dark:bg-emerald-950/50">
             <CheckCircle2 className="h-8 w-8" />

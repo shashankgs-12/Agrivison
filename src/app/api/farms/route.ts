@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { calculateCentroid, calculateGeodesicArea, calculatePerimeter, toGeoJSONPolygon } from "@/lib/gis/geo-utils";
 import { DEMO_FARMS, isDemoUserId } from "@/lib/demo/demo-data";
+import { validateBoundary } from "@/lib/maps/field-survey";
 
 const pointSchema = z.tuple([
   z.number().finite().min(-90).max(90),
@@ -14,8 +15,14 @@ const createFarmSchema = z.object({
   name: z.string().trim().min(1).max(120),
   location: z.string().trim().min(1).max(500),
   boundary: z.array(pointSchema).min(3).max(10000),
+  surveyObservations: z.array(z.object({
+    lat:z.number().finite().min(-90).max(90),lng:z.number().finite().min(-180).max(180),
+    accuracy:z.number().finite().positive(),timestamp:z.number().finite().positive(),
+    altitude:z.number().finite().nullable(),speed:z.number().finite().nullable()
+  })).max(10000).optional(),
   soilType: z.string().trim().max(120).optional().nullable(),
   waterSource: z.string().trim().max(120).optional().nullable(),
+  irrigationDetails: z.string().trim().max(1000).optional().nullable(),
   surveyMethod: z.enum(["manual", "live-gps"]),
 });
 
@@ -23,7 +30,7 @@ function toClientFarm(farm: {
   id: number; ownerId: string | null; name: string; location: string;
   latitude: number | null; longitude: number | null; boundary: unknown;
   area: number; areaHectares: number | null; perimeterMeters: number | null;
-  soilType: string | null; waterSource: string | null; surveyMethod: string | null;
+  soilType: string | null; waterSource: string | null; irrigationDetails: string | null; surveyMethod: string | null;
   status: string; createdAt: Date; crops: Array<{ name: string }>;
 }) {
   const geoJSON = farm.boundary as { type?: string; coordinates?: number[][][] } | null;
@@ -43,6 +50,7 @@ function toClientFarm(farm: {
     perimeterMeters: farm.perimeterMeters,
     soilType: farm.soilType ?? undefined,
     waterSource: farm.waterSource ?? undefined,
+    irrigationDetails: farm.irrigationDetails ?? undefined,
     surveyMethod: farm.surveyMethod ?? undefined,
     status: farm.status,
     crop: farm.crops[0]?.name,
@@ -59,6 +67,7 @@ export async function GET() {
   try {
     const farms = await prisma.farm.findMany({
       where: { ownerId: userId },
+      omit: { surveyObservations: true },
       include: { crops: { select: { name: true }, orderBy: { createdAt: "desc" }, take: 1 } },
       orderBy: { createdAt: "desc" },
     });
@@ -91,6 +100,8 @@ export async function POST(request: NextRequest) {
   }
 
   const points = parsed.data.boundary as [number, number][];
+  const boundaryError=validateBoundary(points);
+  if(boundaryError) return NextResponse.json({error:boundaryError},{status:400});
   const geoJSON = toGeoJSONPolygon(points);
   const area = calculateGeodesicArea(points);
   const perimeter = calculatePerimeter(points, true);
@@ -109,11 +120,13 @@ export async function POST(request: NextRequest) {
         latitude: coordinates.lat,
         longitude: coordinates.lng,
         boundary: geoJSON,
+        surveyObservations: parsed.data.surveyObservations,
         area: area.acres,
         areaHectares: area.hectares,
         perimeterMeters: perimeter.meters,
         soilType: parsed.data.soilType || null,
         waterSource: parsed.data.waterSource || null,
+        irrigationDetails: parsed.data.irrigationDetails || null,
         surveyMethod: parsed.data.surveyMethod,
       },
       include: { crops: { select: { name: true }, take: 1 } },

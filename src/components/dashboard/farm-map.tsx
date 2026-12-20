@@ -55,14 +55,14 @@ export function FarmMap() {
               Farm Land & Boundary Overview ({farms.length} Registered)
             </h3>
             <p className="text-[10px] text-slate-500 dark:text-slate-400">
-              View-only map · Click + Add Farm to map new land
+              View-only map · Add Farm to map new land
             </p>
             <div className="mt-1"><OfflineModeBadge cachedData={offline} hasCachedData={farms.length > 0} /></div>
           </div>
         </div>
         {!isDemoUserId(userId) && <Link href="/farms/add">
           <span className="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-sm transition-all">
-            <Plus className="h-3.5 w-3.5" /> + Add Farm
+            <Plus className="h-3.5 w-3.5" /> Add Farm
           </span>
         </Link>}
       </div>

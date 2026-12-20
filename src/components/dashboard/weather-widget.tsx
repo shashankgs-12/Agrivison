@@ -20,7 +20,7 @@ export function WeatherWidget() {
   const copy = getDashboardText(language);
 
   useEffect(() => {
-    if (!weather) {
+    if (!weather && !useWeatherStore.getState().loading && !useWeatherStore.getState().error) {
       detectGPSAndFetch();
     }
   }, [detectGPSAndFetch, weather]);
@@ -98,7 +98,7 @@ export function WeatherWidget() {
       {/* Dynamic Agricultural Advisory Link */}
       <div className="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
         <span className="font-semibold text-slate-600 dark:text-slate-400">
-          {copy.soilTemp}: {weather?.soilTemp == null ? copy.unavailable : `${weather.soilTemp}°C`}
+          {copy.soilTemp}: {weather?.soilTemp == null ? copy.unavailable : `${weather.soilTemp}°C`} · {copy.estimated}
         </span>
         <Link href="/weather" className="font-bold text-emerald-600 hover:underline">
           {copy.fullForecast}

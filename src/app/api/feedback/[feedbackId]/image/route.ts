@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { isActiveAdmin } from "@/lib/auth/authorization";
 
 const IMAGE_DATA_URL = /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/]+={0,2})$/;
 
@@ -12,7 +13,7 @@ export async function GET(
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   }
-  if (session.user.role !== "ADMIN") {
+  if (session.user.role !== "ADMIN" || !await isActiveAdmin(session.user.id)) {
     return NextResponse.json({ error: "Admin access required." }, { status: 403 });
   }
 

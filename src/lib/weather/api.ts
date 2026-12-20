@@ -52,13 +52,16 @@ function getWeatherConditionText(weatherCode: number, cloudCover: number = 0): s
   if (weatherCode === 1 || weatherCode === 2) return "Partly Cloudy";
   if (weatherCode === 3) return "Overcast";
   if (weatherCode >= 45 && weatherCode <= 48) return "Foggy";
-  if (weatherCode >= 51 && weatherCode <= 55) return "Light Drizzle";
-  if (weatherCode >= 61 && weatherCode <= 65) return "Rain Showers";
+  if (weatherCode >= 51 && weatherCode <= 55) return "Drizzle";
+  if (weatherCode === 56 || weatherCode === 57) return "Freezing Drizzle";
+  if (weatherCode >= 61 && weatherCode <= 65) return "Rain";
+  if (weatherCode === 66 || weatherCode === 67) return "Freezing Rain";
   if (weatherCode >= 71 && weatherCode <= 77) return "Snow Flurries";
-  if (weatherCode >= 80 && weatherCode <= 82) return "Heavy Rain Showers";
+  if (weatherCode >= 80 && weatherCode <= 82) return "Rain Showers";
+  if (weatherCode === 85 || weatherCode === 86) return "Snow Showers";
   if (weatherCode >= 95 && weatherCode <= 99) return "Thunderstorm";
   if (cloudCover > 50) return "Cloudy";
-  return "Sunny";
+  return "Unknown conditions";
 }
 
 function formatForecastTime(value: string): string {
@@ -80,7 +83,7 @@ export async function fetchLiveWeather(
     const locationNameRequest = (async () => {
       try {
         const geoRes = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
+          `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`,
           {
             headers: { "User-Agent": "AgriVisionAI/1.0" },
             signal: AbortSignal.timeout(1_500),
@@ -150,8 +153,8 @@ export async function fetchLiveWeather(
     const uvIndex = uvIndexValue === null ? null : Math.round(uvIndexValue);
 
     // Parse Sunrise & Sunset
-    const sunriseRaw = daily.sunrise?.[0] ? formatForecastTime(daily.sunrise[0]) : "06:00 AM";
-    const sunsetRaw = daily.sunset?.[0] ? formatForecastTime(daily.sunset[0]) : "06:30 PM";
+    const sunriseRaw = daily.sunrise?.[0] ? formatForecastTime(daily.sunrise[0]) : "Unavailable";
+    const sunsetRaw = daily.sunset?.[0] ? formatForecastTime(daily.sunset[0]) : "Unavailable";
 
     // Build 24-hour hourly forecast
     const hourlyList: HourlyForecast[] = [];
@@ -218,10 +221,10 @@ export async function fetchLiveWeather(
 
     const sprayingRecommended = windSpeed < 15 && rainProbability < 30 && temp < 32;
     const sprayingReason = sprayingRecommended
-      ? `Wind speed (${windSpeed} km/h) and temperature (${temp}°C) are ideal for pesticide/fertilizer spraying.`
+      ? `Forecast wind (${windSpeed} km/h), temperature (${temp}°C) and rain risk (${rainProbability}%) meet the basic weather thresholds. Check product instructions and local conditions before spraying.`
       : windSpeed >= 15
       ? `High wind speed (${windSpeed} km/h) will cause spray drift. Postpone spraying.`
-      : `High rain risk (${rainProbability}%) may wash away foliar applications.`;
+      : `Weather may be unsuitable for spraying (temperature ${temp}°C, rain risk ${rainProbability}%). Check local conditions and product instructions.`;
 
     const harvestingCondition: "Excellent" | "Fair" | "Poor" =
       rainProbability < 20 && humidity < 70 ? "Excellent" : rainProbability < 50 ? "Fair" : "Poor";
@@ -253,54 +256,9 @@ export async function fetchLiveWeather(
         sprayingReason,
         harvestingCondition,
       },
-      lastUpdated: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      lastUpdated: new Date().toISOString(),
     };
-  } catch (error: unknown) {
-    console.warn("Live Weather Fetch Warning (using fallback):", error);
-
-    // Resilient Fallback Weather Payload when offline or API is unreachable
-    return {
-      source: "fallback",
-      temperature: 27,
-      feelsLike: 28,
-      condition: "Partly Cloudy",
-      humidity: 58,
-      windSpeed: 12,
-      windDirection: 180,
-      rainProbability: 25,
-      soilMoisture: null,
-      soilTemp: 24,
-      uvIndex: 6,
-      locationName: `${lat.toFixed(2)}°, ${lng.toFixed(2)}°`,
-      latitude: lat,
-      longitude: lng,
-      sunrise: "06:12 AM",
-      sunset: "06:38 PM",
-      hourly: Array.from({ length: 24 }).map((_, idx) => ({
-        time: `${(idx % 12) || 12}:00 ${idx >= 12 ? "PM" : "AM"}`,
-        temp: 22 + Math.floor(Math.sin(idx / 3) * 6),
-        humidity: 50 + (idx % 20),
-        rainProb: (idx * 5) % 40,
-        condition: idx > 12 && idx < 17 ? "Sunny" : "Partly Cloudy",
-      })),
-      daily: ["Today", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((dayName, idx) => ({
-        date: new Date(Date.now() + idx * 86400000).toISOString().split("T")[0],
-        dayName,
-        maxTemp: 31 - idx % 3,
-        minTemp: 21 + idx % 2,
-        condition: idx === 2 ? "Rain Showers" : "Partly Cloudy",
-        rainProb: idx === 2 ? 65 : 20,
-        precipitation: idx === 2 ? 12 : 0,
-        uvIndex: 7,
-      })),
-      agriculturalAdvice: {
-        irrigationNeeded: false,
-        irrigationReason: "Soil moisture levels (48%) are currently optimal for crop health.",
-        sprayingRecommended: true,
-        sprayingReason: "Wind speed (12 km/h) and temperature (27°C) are ideal for foliar applications.",
-        harvestingCondition: "Excellent",
-      },
-      lastUpdated: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    };
+  } catch {
+    throw new Error("Live weather is temporarily unavailable. Please retry.");
   }
 }

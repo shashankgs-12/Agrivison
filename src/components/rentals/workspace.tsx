@@ -20,15 +20,26 @@ const secondary = "inline-flex min-h-10 items-center justify-center rounded-xl b
 const panel = "min-w-0 rounded-2xl border border-emerald-900/50 bg-[#14211b] p-4 shadow-lg shadow-black/15 sm:p-5";
 // Session-local cache. Clear on every successful write and when identity changes.
 const responses=new Map<string,{at:number;data:unknown}>();
-async function api(method:string, body?:unknown, query="", signal?:AbortSignal) {
-  const cached=responses.get(query);
+async function api(method:string, body?:unknown, query="", signal?:AbortSignal, onProgress?:(percent:number)=>void) {
+  const identity=useAuthStore.getState().user?.uid || "";
+  const cacheKey=identity+"|"+query;
+  const cached=responses.get(cacheKey);
   if(method==="GET" && cached && Date.now()-cached.at<15000) return cached.data as Awaited<ReturnType<Response["json"]>>;
-  const r=await fetch("/api/rentals"+query,{method,signal,headers:body?{"Content-Type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  const r=onProgress ? await new Promise<Response>((resolve,reject)=>{
+    const xhr=new XMLHttpRequest();
+    xhr.open(method,"/api/rentals"+query);
+    xhr.setRequestHeader("Content-Type","application/json");
+    xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.round(e.loaded/e.total*100));};
+    xhr.onload=()=>resolve(new Response(xhr.responseText,{status:xhr.status}));
+    xhr.onerror=()=>reject(new Error("Upload failed. Check your connection and retry."));
+    xhr.onabort=()=>reject(new Error("Upload cancelled."));
+    xhr.send(JSON.stringify(body));
+  }) : await fetch("/api/rentals"+query,{method,signal,headers:body?{"Content-Type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined,cache:"no-store"});
   const data=await r.json();
   if(!r.ok) throw new Error(data.error || "Request failed.");
   if(method==="GET") {
     if(responses.size>=40) responses.delete(responses.keys().next().value!);
-    responses.set(query,{at:Date.now(),data});
+    if(identity && identity===useAuthStore.getState().user?.uid) responses.set(cacheKey,{at:Date.now(),data});
   } else responses.clear();
   return data;
 }
@@ -51,10 +62,12 @@ export function RentalWorkspace() {
   const [filters,setFilters]=useState({q:"",category:"",village:"",town:"",district:"",state:"",min:"",max:"",available:"",near:""});
   const [searchOpen,setSearchOpen]=useState(false),[locationOpen,setLocationOpen]=useState(false),[category,setCategory]=useState("TRACTOR");
   const [coords,setCoords]=useState<{lat:number;lng:number}|null>(null);
+  const [listingCoords,setListingCoords]=useState<{lat:number;lng:number}|null>(null);
   const [selected,setSelected]=useState<Item|null>(null),[slots,setSlots]=useState<Slot[]>([]),[blocks,setBlocks]=useState<Slot[]>([]);
   const [owner,setOwner]=useState(false),[phone,setPhone]=useState(""),[date,setDate]=useState(localDate);
   const [bookings,setBookings]=useState<Booking[]>([]),[notices,setNotices]=useState<Notice[]>([]),[userId,setUserId]=useState("");
   const [error,setError]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
+  const [uploadProgress,setUploadProgress]=useState<number|null>(null);
   const [images,setImages]=useState<string[]>([]),[chosen,setChosen]=useState<string[]>(["HOUR"]);
   const [available,setAvailable]=useState(true);
   const uploadRef=useRef<HTMLInputElement>(null);
@@ -68,6 +81,15 @@ export function RentalWorkspace() {
   const user=useAuthStore(s=>s.user);
   useEffect(()=>{responses.clear();},[user?.uid]);
   const run=async(fn:()=>Promise<void>)=>{setBusy(true);setError("");setMessage("");try{await fn();}catch(e){setError(e instanceof Error?e.message:"Something went wrong.");}finally{setBusy(false);}};
+  const locate=(forListing:boolean)=>{
+    if(!navigator.geolocation){setError("Location is not supported by this browser.");return;}
+    navigator.geolocation.getCurrentPosition(p=>{
+      const point={lat:p.coords.latitude,lng:p.coords.longitude};
+      if(forListing) setListingCoords(point); else {setCoords(point);setPage(1);}
+      setError("");setMessage(forListing?"Listing location captured.":"Nearby filter enabled.");
+    },()=>setError("Location unavailable. Check browser permissions or enter the location manually."),
+    {enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  };
   const loadMarket=useCallback(async(signal:AbortSignal)=>{
     const p=new URLSearchParams(); Object.entries(filters).forEach(([k,v])=>{if(v && k!=="near") p.set(k,v)}); p.set("page",String(page));
     if(coords) {p.set("lat",String(coords.lat));p.set("lng",String(coords.lng));}
@@ -85,8 +107,11 @@ export function RentalWorkspace() {
   };
   const navigate=(t:typeof tab)=>{setTab(t);window.scrollTo({top:0,behavior:"smooth"});setError("");setMessage("");};
   const submitEquipment=(e:React.FormEvent<HTMLFormElement>)=>{e.preventDefault(); const f=new FormData(e.currentTarget);void run(async()=>{
-    const data={name:f.get("name"),otherName:String(f.get("otherName")||""),category:f.get("category"),description:f.get("description"),condition:f.get("condition"),images,village:f.get("village"),town:f.get("town"),district:f.get("district"),state:f.get("state"),contactPhone:f.get("phone"),operatorAvailable:false,transportationAvailable:false,additionalCharges:Number(f.get("charges")),conditions:f.get("conditions"),available,workingStart:minutes(String(f.get("start"))),workingEnd:minutes(String(f.get("end"))),prices:chosen.map(unit=>({unit,amount:Number(f.get(unit))}))};
-    await api("POST",{action:"equipment",data}); setImages([]);setTab("mine");setPage(1);setMessage("Equipment published.");
+    const data={name:f.get("name"),otherName:String(f.get("otherName")||""),category:f.get("category"),description:f.get("description"),condition:f.get("condition"),images,village:f.get("village"),town:f.get("town"),district:f.get("district"),state:f.get("state"),latitude:listingCoords?.lat,longitude:listingCoords?.lng,contactPhone:f.get("phone"),operatorAvailable:f.has("operator"),transportationAvailable:f.has("transport"),additionalCharges:Number(f.get("charges")),conditions:f.get("conditions"),available,workingStart:minutes(String(f.get("start"))),workingEnd:minutes(String(f.get("end"))),prices:chosen.map(unit=>({unit,amount:Number(f.get(unit))}))};
+    setUploadProgress(0);
+    try { await api("POST",{action:"equipment",data},"",undefined,setUploadProgress); }
+    finally { setUploadProgress(null); }
+    setImages([]);setChosen(["HOUR"]);setAvailable(true);setCategory("TRACTOR");setListingCoords(null);setTab("mine");setPage(1);setMessage("Equipment published.");
   });};
   const [unit,setUnit]=useState("HOUR"),[start,setStart]=useState("09:00"),[end,setEnd]=useState("10:00"),[quantity,setQuantity]=useState(1);
   const price=selected?.prices.find(p=>p.unit===unit);
@@ -98,6 +123,21 @@ export function RentalWorkspace() {
     requestKey.current="";setTab("bookings");setMessage("Booking request sent for owner approval.");
   });};
   const visibleItems=items;
+  const changeAvailability=()=> {
+    if(!selected || busy) return;
+    const item=selected, next=!item.available;
+    const apply=(value:boolean)=>{
+      setSelected(old=>old?.id===item.id?{...old,available:value}:old);
+      setMine(old=>old.map(i=>i.id===item.id?{...i,available:value}:i));
+      setItems(old=>old.map(i=>i.id===item.id?{...i,available:value}:i));
+    };
+    apply(next);
+    void run(async()=>{
+      try { await update({action:"availability",id:item.id,available:next}); }
+      catch(error) { apply(item.available); throw error; }
+      setMessage("Availability updated.");
+    });
+  };
   return <div className="mx-auto max-w-7xl space-y-5 text-zinc-100">
     <div className="rounded-2xl border border-emerald-800/60 bg-gradient-to-br from-emerald-950 to-[#14211b] p-5 sm:p-7">
       <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-300"><Tractor size={18}/> AgriVision marketplace</p>
@@ -121,7 +161,7 @@ export function RentalWorkspace() {
       <button className={button} onClick={()=>{setPage(1);setSearchOpen(false);setLocationOpen(false)}}>Apply</button>
     </section></div>}
     {tab==="market" && <>
-      <div className={panel+" flex flex-wrap items-center justify-between gap-3"}><span className="font-semibold">Equipment marketplace</span><div className="flex gap-2"><button className={secondary} onClick={()=>setLocationOpen(true)}>{[filters.village,filters.town,filters.district,filters.state].filter(Boolean).join(", ")||"Location"}</button><button className={secondary} onClick={()=>setSearchOpen(true)}><Search size={16}/> Search</button></div></div>
+      <div className={panel+" flex flex-wrap items-center justify-between gap-3"}><span className="font-semibold">Equipment marketplace</span><div className="flex flex-wrap gap-2"><button className={secondary} onClick={()=>setLocationOpen(true)}>{[filters.village,filters.town,filters.district,filters.state].filter(Boolean).join(", ")||"Location"}</button><button className={secondary} onClick={()=>setSearchOpen(true)}><Search size={16}/> Search</button><button className={secondary} onClick={()=>coords?(setCoords(null),setPage(1)):locate(false)}>{coords?"Clear nearby filter":"Within 25 km"}</button></div></div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {visibleItems.map(i=><article key={i.id} className="overflow-hidden rounded-2xl border border-emerald-900/60 bg-[#14211b] transition hover:border-emerald-600">
           {/* User uploads are bounded JPEG data URLs. */}
@@ -136,7 +176,7 @@ export function RentalWorkspace() {
       {!items.length && <p className={panel}>No equipment found. Try adjusting your filters or add a listing.</p>}
       <div className="flex items-center gap-3"><button className={secondary} disabled={page===1} onClick={()=>setPage(page-1)}><ChevronLeft size={16}/> Previous</button><span>Page {page}</span><button className={secondary} disabled={page*12>=total} onClick={()=>setPage(page+1)}>Next <ChevronRight size={16}/></button></div>
     </>}
-    {tab==="mine" && <section className={panel}><h2 className="text-xl font-bold">My Equipment</h2>{!mine.length&&<p>No listings yet.</p>}{mine.map(i=><article key={i.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-900 py-3"><span>{i.name} · {i.available?"Available":"Unavailable"}</span><div className="flex gap-2"><button className={secondary} onClick={()=>void open(i.id)}>Manage</button><button disabled={busy} className="rounded-xl border border-red-900 px-3 py-2 text-red-300" onClick={()=>void remove(i.id)}><Trash2 size={16} className="inline"/> Remove</button></div></article>)}</section>}
+    {tab==="mine" && <section className={panel}><h2 className="text-xl font-bold">My Equipment</h2>{!mine.length&&<p>No listings yet.</p>}{mine.map(i=><article key={i.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-900 py-3"><span>{i.name} · <span className={i.available?"text-emerald-300":"text-red-400"}>{i.available?"Available":"Unavailable"}</span></span><div className="flex gap-2"><button className={secondary} onClick={()=>void open(i.id)}>Manage</button><button disabled={busy} className="rounded-xl border border-red-900 px-3 py-2 text-red-300" onClick={()=>void remove(i.id)}><Trash2 size={16} className="inline"/> Remove</button></div></article>)}</section>}
     {tab==="add" && <form className={panel+" space-y-4"} onSubmit={submitEquipment}>
       <h2 className="text-xl font-bold">List equipment</h2>
       <h3 className="border-b border-emerald-900 pb-2 font-semibold text-emerald-300">Equipment information</h3>
@@ -151,6 +191,10 @@ export function RentalWorkspace() {
         <h3 className="border-b border-emerald-900 pb-2 font-semibold text-emerald-300 sm:col-span-2">Location information</h3>
         {["village","town","district","state"].map(k=><label key={k}>{label(k)}<input name={k} className={field} required maxLength={100}/></label>)}
       </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={secondary} onClick={()=>locate(true)}>{listingCoords?"Update listing location":"Use current location for nearby search"}</button>
+        {listingCoords&&<button type="button" className={secondary} onClick={()=>setListingCoords(null)}>Remove GPS location</button>}
+      </div>
       <label>Description<textarea name="description" className={field} required maxLength={3000}/></label>
       <section className="space-y-3">
         <h3 className="font-semibold">Equipment photos</h3>
@@ -162,23 +206,29 @@ export function RentalWorkspace() {
         </div>
         <div className="flex flex-wrap gap-3">{images.map((src,i)=><div key={i} className="relative"><img src={src} alt={"Preview "+(i+1)} className="h-20 w-24 rounded-xl object-cover"/><button type="button" aria-label={"Remove photo "+(i+1)} className="absolute right-1 top-1 rounded-full bg-black/80 p-1" onClick={()=>setImages(images.filter((_,n)=>n!==i))}><X size={14}/></button></div>)}</div>
       </section>
-      <fieldset><legend className="mb-3 font-semibold">Rental pricing</legend><div className="grid gap-3 sm:grid-cols-3">{units.map(u=>{
+      <fieldset><legend className="mb-1 font-semibold">Rental pricing</legend><p className="mb-3 text-xs text-zinc-400">Select one or more pricing methods.</p><div className="grid gap-3 sm:grid-cols-3">{units.map(u=>{
         const Icon=u==="HOUR"?Clock:u==="DAY"?CalendarDays:LandPlot;
         const active=chosen.includes(u);
-        return <div key={u} className={"rounded-2xl border p-3 transition-[border-color,background,box-shadow] motion-reduce:transition-none "+(active?"border-emerald-400 bg-gradient-to-br from-emerald-950 to-[#14261e] shadow-lg shadow-emerald-950/50":"border-emerald-900 bg-[#101b16]")}>
-          <button type="button" role="checkbox" aria-checked={active} className="flex w-full items-center gap-3 text-left" onClick={()=>setChosen(active?chosen.filter(x=>x!==u):[...chosen,u])}>
+        return <div key={u} className={"rounded-2xl border transition-[border-color,background,box-shadow] motion-reduce:transition-none "+(active?"border-emerald-400 bg-gradient-to-br from-emerald-950 to-[#14261e] shadow-lg shadow-emerald-950/50":"border-emerald-900 bg-[#101b16]")}>
+          <button type="button" role="checkbox" aria-checked={active} className="flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-2xl p-4 text-left hover:bg-emerald-800/20 focus-visible:ring-2 focus-visible:ring-emerald-400" onClick={()=>setChosen(active?chosen.filter(x=>x!==u):[...chosen,u])}>
             <span className="rounded-xl bg-black/30 p-2 text-emerald-300"><Icon size={21}/></span>
             <span className="flex-1"><strong>{u==="HOUR"?"Hourly":u==="DAY"?"Daily":"Per acre"}</strong><small className="block text-zinc-400">Charge per {label(u).toLowerCase()}</small></span>
-            {active&&<Check size={18} className="text-emerald-400"/>}
+            <span className={"flex h-5 w-5 items-center justify-center rounded-full border "+(active?"border-emerald-400 bg-emerald-500 text-white":"border-zinc-600")}>{active&&<Check size={14}/>}</span>
           </button>
-          {active&&<label className="mt-3 block text-xs text-zinc-300">Price (₹)<input name={u} type="number" min=".01" step=".01" required placeholder="Enter price" className={field}/></label>}
+          {active&&<label className="mx-4 mb-4 block text-xs text-zinc-300">Price (₹)<input name={u} type="number" min=".01" max="10000000" step=".01" required placeholder="Enter price" className={field}/></label>}
         </div>;
       })}</div></fieldset>
       <h3 className="border-b border-emerald-900 pb-2 font-semibold text-emerald-300">Availability and working hours</h3>
       <div className="grid gap-3 sm:grid-cols-2"><label>Working start<input name="start" type="time" defaultValue="09:00" required className={field}/></label><label>Working end<input name="end" type="time" defaultValue="17:00" required className={field}/></label>
       <label>Additional charges (₹)<input name="charges" type="number" min="0" step=".01" defaultValue="0" className={field}/></label></div>
       <button type="button" role="switch" aria-checked={available} onClick={()=>setAvailable(!available)} className="flex w-full items-center justify-between rounded-xl border border-emerald-900 bg-[#101b16] p-3"><span>Equipment availability</span><span className="flex items-center gap-2 text-sm"><span className={available?"text-emerald-300":"text-red-400"}>{available?"Available":"Unavailable"}</span><span className={"relative h-6 w-11 rounded-full transition-colors "+(available?"bg-emerald-600":"bg-zinc-700")}><span className={"absolute top-1 h-4 w-4 rounded-full bg-white transition-transform "+(available?"translate-x-6":"translate-x-1")}/></span></span></button>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {[["operator","Operator / driver available"],["transport","Transportation available"]].map(([name,text])=><label key={name} className="flex cursor-pointer items-center justify-between rounded-xl border border-emerald-900 bg-[#101b16] p-3">
+          {text}<input name={name} type="checkbox" className="h-5 w-5 accent-emerald-500"/>
+        </label>)}
+      </div>
       <label>Rental conditions<textarea name="conditions" className={field} maxLength={2000}/></label>
+      {uploadProgress!==null&&<div role="status" className="space-y-1 text-sm text-emerald-200"><span>{uploadProgress<100?`Uploading ${uploadProgress}%`:"Saving equipment…"}</span><progress className="w-full accent-emerald-500" max={100} value={uploadProgress}/></div>}
       <button disabled={busy||!images.length||!chosen.length} className={button}>{busy&&<LoaderCircle className="animate-spin" size={16}/>} {busy?"Processing…":"Publish equipment"}</button>
     </form>}
     {tab==="details" && selected && <div className="grid gap-5 lg:grid-cols-2">
@@ -191,6 +241,7 @@ export function RentalWorkspace() {
         {owner&&<p>Private contact: {phone}</p>}
         <p>{selected.prices.map(p=>money(p.amount)+" / "+label(p.unit)).join(" · ")}</p>
         <p className="text-sm">Conditions: {selected.conditions||"None listed"}</p>
+        <p className="text-sm text-zinc-300">Operator {selected.operatorAvailable?"available":"unavailable"} · Transportation {selected.transportationAvailable?"available":"unavailable"}</p>
       </section>
       <section className={panel+" space-y-3"}>
         <h2 className="text-xl font-bold">Availability & booking</h2>
@@ -200,7 +251,9 @@ export function RentalWorkspace() {
           {[...slots,...blocks].length?[...slots,...blocks].map((s,i)=><p key={i} className="rounded-lg bg-rose-950/50 px-3 py-2 text-rose-200">{time(s.start)} – {time(s.end)} unavailable</p>):<p className="text-emerald-300">No reserved or blocked slots for this date.</p>}
         </div>
         {owner ? <div className="space-y-3">
-          <button className={secondary} disabled={busy} onClick={()=>void run(async()=>{await update({action:"availability",id:selected.id,available:!selected.available});await details(selected.id,date);setMessage("Availability updated.");})}>{selected.available?"Mark unavailable":"Mark available"}</button>
+          <button type="button" role="switch" aria-label="Equipment availability" aria-checked={selected.available} className={secondary+" w-full justify-between"} disabled={busy} onClick={changeAvailability}>
+            <span>Equipment availability</span><span className={selected.available?"text-emerald-300":"text-red-400"}>{selected.available?"Available":"Unavailable"}</span>
+          </button>
           <form className="space-y-2" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void run(async()=>{await update({action:"block",id:selected.id,date,start:minutes(String(f.get("s"))),end:minutes(String(f.get("e")))});await details(selected.id,date);});}}>
             <label>Block from<input name="s" type="time" required className={field}/></label><label>Until<input name="e" type="time" required className={field}/></label><button className={button} disabled={busy}>Block time</button>
           </form>

@@ -7,10 +7,10 @@ export function useWeather() {
   const { weather, loading, error, fetchWeather, detectGPSAndFetch } = useWeatherStore();
 
   useEffect(() => {
-    if (!weather && !loading) {
+    if (!weather && !loading && !error) {
       detectGPSAndFetch();
     }
-  }, [weather, loading, detectGPSAndFetch]);
+  }, [weather, loading, error, detectGPSAndFetch]);
 
   return {
     weather,

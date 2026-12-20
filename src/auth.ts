@@ -161,10 +161,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     updateAge: 60 * 60,
   },
   providers: [
-    // Google verifies the email it returns. Allow Auth.js to attach this
-    // provider to an existing password account with the same verified email.
     ...(googleConfig
-      ? [Google({ ...googleConfig, allowDangerousEmailAccountLinking: true })]
+      ? [Google(googleConfig)]
       : []),
     Credentials({
       name: "Email and password",
@@ -204,7 +202,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 };
               } else {
                 // Password DOES NOT match user in PostgreSQL DB!
-                console.warn(`Authentication failed for ${email}: Incorrect password.`);
+                // Keep credential failures indistinguishable and avoid logging email addresses.
                 return null;
               }
             }

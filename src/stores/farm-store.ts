@@ -11,6 +11,7 @@ export interface Farm {
   location: string;
   soilType?: string;
   waterSource?: string;
+  irrigationDetails?: string;
   surveyMethod?: "manual" | "live-gps";
   geoJSONBoundary?: { type: "Polygon"; coordinates: number[][][] };
   coordinates: { lat: number; lng: number };

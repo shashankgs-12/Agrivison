@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
-    console.error("Registration failed", error);
+    console.error("Registration failed", error instanceof Error ? error.name : "unknown error");
     return NextResponse.json(
       { error: "Unable to create your account. Please try again." },
       { status: 500 }

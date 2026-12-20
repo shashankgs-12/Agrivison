@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCrops } from "@/hooks/use-crops";
 import { getCropCareReminders, getCropLifecycleInfo } from "@/lib/crops/lifecycle";
+import { CropEdit } from "@/components/crops/crop-edit";
 
 export default function CropDetailsPage() {
   const { cropId } = useParams<{ cropId: string }>();
@@ -49,6 +50,8 @@ export default function CropDetailsPage() {
         </div>
         <Badge className="ml-auto">{crop.health || "Health not recorded"}</Badge>
       </div>
+
+      <CropEdit key={crop.id} crop={crop}/>
 
       <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-3 flex items-center justify-between gap-3">

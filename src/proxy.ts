@@ -39,6 +39,8 @@ export default auth((req) => {
     "/dashboard",
     "/farms",
     "/crops",
+    "/rent-equipment",
+    "/feedback",
     "/disease-detection",
     "/plant-identification",
     "/irrigation",

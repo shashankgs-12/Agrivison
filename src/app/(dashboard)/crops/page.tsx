@@ -179,7 +179,7 @@ export default function CropsPage() {
             className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-8"
           >
             <Plus className="h-5 w-5 mr-2" />
-            + Add First Crop
+            Add First Crop
           </Button>
         </div>
       ) : (

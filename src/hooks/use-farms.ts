@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback } from "react";
+import { ApiResponseError, isAccessDenied } from "@/lib/api-response-error";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Farm } from "@/stores/farm-store";
+import type { Observation } from "@/lib/maps/field-survey";
 
 export type NewFarm = Omit<Farm, "id" | "createdAt" | "ownerId" | "crop"> & {
   boundary: [number, number][];
@@ -11,11 +13,12 @@ export type NewFarm = Omit<Farm, "id" | "createdAt" | "ownerId" | "crop"> & {
   perimeterMeters: number;
   surveyMethod: "manual" | "live-gps";
   requestKey?: string;
+  surveyObservations?: Observation[];
 };
 
 async function apiError(response: Response, fallback: string) {
   const payload = await response.json().catch(() => null) as { error?: string } | null;
-  return new Error(payload?.error || fallback);
+  return new ApiResponseError(payload?.error || fallback, response.status);
 }
 
 interface FarmQueryData {
@@ -52,7 +55,11 @@ async function fetchFarms(userId: string): Promise<FarmQueryData> {
     }
     return { farms: payload.farms, offline: false };
   } catch (error) {
-    if (cachedFarms) return { farms: cachedFarms, offline: true };
+    if (isAccessDenied(error)) {
+      try { localStorage.removeItem(`agrivision:farm-cache:${userId}`); } catch { /* Storage unavailable. */ }
+      throw error;
+    }
+    if (!(error instanceof ApiResponseError) && cachedFarms) return { farms: cachedFarms, offline: true };
     throw error;
   }
 }
@@ -91,7 +98,7 @@ export function useFarms() {
     void queryClient.invalidateQueries({ queryKey: ["crops"] });
   }, [queryClient]);
 
-  const farms = userId ? farmsQuery.data?.farms ?? [] : [];
+  const farms = userId && !isAccessDenied(farmsQuery.error) ? farmsQuery.data?.farms ?? [] : [];
   const error = farmsQuery.error instanceof Error ? farmsQuery.error.message : null;
 
   return {

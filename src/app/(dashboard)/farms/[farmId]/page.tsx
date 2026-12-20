@@ -12,6 +12,7 @@ import { Crop } from "@/stores/crop-store";
 import { useRouter } from "next/navigation";
 import { CropLifecycleFields, type CropLifecycleFormValues } from "@/components/crops/crop-lifecycle-fields";
 import { getCropCareReminders, getCropLifecycleInfo, getCropMaintenanceDefaults } from "@/lib/crops/lifecycle";
+import { FarmEdit } from "@/components/farms/farm-edit";
 
 type FarmCropFormData = {
   name: string;
@@ -189,7 +190,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
             size="sm"
           >
             <Plus className="h-4 w-4 mr-1" />
-            + Add Plant to Farm
+            Add Plant to Farm
           </Button>
 
           <Button variant="destructive" size="sm" onClick={handleDelete} className="cursor-pointer">
@@ -230,6 +231,12 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
         </div>
       </div>
 
+      {farm.irrigationDetails && <div className="rounded-xl border border-slate-800 p-4">
+        <h2 className="font-semibold">Irrigation information</h2>
+        <p className="mt-1 whitespace-pre-wrap text-sm text-slate-300">{farm.irrigationDetails}</p>
+      </div>}
+
+      <FarmEdit farm={farm}/>
       {/* Interactive GPS Map */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm dark:bg-slate-900 dark:border-slate-800 space-y-3">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -264,7 +271,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
             className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
           >
             <Plus className="h-4 w-4 mr-1" />
-            + Add Plant to {farm.name}
+            Add Plant to {farm.name}
           </Button>
         </div>
 

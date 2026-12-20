@@ -200,13 +200,13 @@ export default function FarmsPage() {
             My Registered Farm Lands
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Registered GeoJSON land boundaries ({farms.length} Farms registered)
+            Registered Land Boundaries ({farms.length} {farms.length===1?"Farm":"Farms"} Registered)
           </p>
         </div>
         <Link href="/farms/add">
           <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-md cursor-pointer">
             <Plus className="h-4 w-4 mr-1" />
-            + Add New Farm
+            Add New Farm
           </Button>
         </Link>
       </div>
@@ -307,7 +307,7 @@ export default function FarmsPage() {
           <Link href="/farms/add">
             <Button size="lg" className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-8 cursor-pointer">
               <Plus className="h-5 w-5 mr-2" />
-              + Add Your First Farm
+              Add Your First Farm
             </Button>
           </Link>
         </div>
@@ -372,7 +372,7 @@ export default function FarmsPage() {
                         size="sm"
                         className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-1 px-2.5 h-7 cursor-pointer"
                       >
-                        <Plus className="h-3.5 w-3.5 mr-1" /> + Add Plant
+                        <Plus className="h-3.5 w-3.5 mr-1" /> Add Plant
                       </Button>
                     </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Layers, Map as StreetMap, Satellite, MapPin } from "lucide-react";
+import { Map as StreetMap, Satellite, MapPin } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useFarms } from "@/hooks/use-farms";
 import { useWeatherStore } from "@/stores/weather-store";
@@ -30,7 +30,7 @@ export function LeafletFarmMap() {
   const { weather, updateLocation } = useWeatherStore();
   const { language } = useLanguage();
   const copy = getDashboardText(language);
-  const [mapMode, setMapMode] = useState<MapMode>("hybrid");
+  const [mapMode, setMapMode] = useState<MapMode>("satellite");
 
   const centerLat = weather?.latitude || (farms.length > 0 ? farms[0].coordinates.lat : 12.9716);
   const centerLng = weather?.longitude || (farms.length > 0 ? farms[0].coordinates.lng : 77.5946);
@@ -54,13 +54,13 @@ export function LeafletFarmMap() {
               {copy.mapTitle}
             </h3>
             <p className="text-[10px] text-slate-500 dark:text-slate-400">
-              📍 {weather?.locationName || copy.selectedLocation} · {copy.satelliteHint}
+              📍 {weather?.locationName || copy.selectedLocation}
             </p>
             <div className="mt-1"><OfflineModeBadge cachedData={farmsOffline} hasCachedData={farms.length > 0} /></div>
           </div>
         </div>
 
-        <div role="group" aria-label="Map style" className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-950/60 sm:w-auto">
+        <div role="group" aria-label="Map style" className="grid w-full grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-950/60 sm:w-auto">
           <button
             type="button"
             aria-pressed={mapMode === "street"}
@@ -86,19 +86,6 @@ export function LeafletFarmMap() {
             }`}
           >
             <Satellite className="h-3.5 w-3.5 text-amber-300" /> {copy.satellite}
-          </button>
-          <button
-            type="button"
-            aria-pressed={mapMode === "hybrid"}
-            title="Satellite imagery with roads and place names"
-            onClick={() => setMapMode("hybrid")}
-            className={`flex min-h-10 items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-bold transition-colors ${
-              mapMode === "hybrid"
-                ? "bg-emerald-600 text-white shadow-sm"
-                : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" /> {copy.hybrid}
           </button>
         </div>
       </div>

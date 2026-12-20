@@ -28,6 +28,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useDiseaseRecords } from "@/hooks/use-history";
 import { useFarms } from "@/hooks/use-farms";
 import { useCrops } from "@/hooks/use-crops";
+import { useRentalNotifications } from "@/hooks/use-rental-notifications";
 
 type HeaderSearchResult = {
   id: string;
@@ -47,6 +48,8 @@ export function Header() {
   const { diseaseRecords } = useDiseaseRecords();
   const { farms, loading: farmsLoading } = useFarms();
   const { crops, loading: cropsLoading } = useCrops();
+  const { notices } = useRentalNotifications();
+  const unreadNotices = notices.filter((notice) => !notice.read);
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showLangMenu, setShowLangMenu] = useState(false);
@@ -192,14 +195,13 @@ export function Header() {
             placeholder={copy.header.search}
             autoComplete="off"
             aria-label={copy.header.search}
-            aria-expanded={showSearchResults && Boolean(normalizedSearch)}
-            aria-controls="header-search-results"
+            aria-controls={showSearchResults && normalizedSearch ? "header-search-results" : undefined}
             className="h-10 w-full rounded-full border border-white/5 bg-slate-800/80 pl-11 pr-4 text-xs text-slate-100 outline-none transition-colors placeholder:text-slate-400 hover:border-emerald-500/20 focus:border-emerald-400/50 focus:bg-slate-800/80 focus:ring-2 focus:ring-emerald-500/20 md:text-sm"
           />
           {showSearchResults && normalizedSearch && (
             <div
               id="header-search-results"
-              role="listbox"
+              role="region"
               aria-label="Farm and crop search results"
               className="liquid-glass-panel absolute left-0 right-0 top-full z-[60] mt-2 max-h-80 overflow-y-auto rounded-2xl border border-emerald-500/20 bg-slate-900/95 p-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl"
             >
@@ -212,8 +214,6 @@ export function Header() {
                     <button
                       key={result.id}
                       type="button"
-                      role="option"
-                      aria-selected="false"
                       onClick={() => openSearchResult(result)}
                       className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-emerald-500/10 focus-visible:bg-emerald-500/10 focus-visible:outline-none"
                     >
@@ -298,7 +298,7 @@ export function Header() {
             aria-label="Notifications"
           >
             <Bell className="h-5 w-5" />
-            {activeAlerts.length > 0 && (
+            {(activeAlerts.length > 0 || unreadNotices.length > 0) && (
               <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
             )}
           </button>
@@ -308,7 +308,7 @@ export function Header() {
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 mb-2">
                 <span className="font-bold text-sm text-slate-900 dark:text-white">Notifications</span>
                 <Badge className={activeAlerts.length > 0 ? "bg-rose-500 text-white" : "bg-emerald-600 text-white"}>
-                  {activeAlerts.length} Critical
+                  {activeAlerts.length} Critical · {unreadNotices.length} unread
                 </Badge>
               </div>
 
@@ -336,6 +336,14 @@ export function Header() {
                   ))}
                 </div>
               )}
+              {unreadNotices.slice(0, 4).map((notice) => (
+                <p key={notice.id} className="rounded-xl border border-emerald-800/40 bg-emerald-500/10 p-2 text-xs">
+                  {notice.message}
+                </p>
+              ))}
+              <Link href="/notifications" onClick={() => setShowNotifications(false)} className="mt-2 block text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                View all notifications
+              </Link>
             </div>
           )}
         </div>

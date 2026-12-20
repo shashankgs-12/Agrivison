@@ -4,13 +4,14 @@ import { isDemoUserId } from "@/lib/demo/demo-data";
 import { equipmentSchema, bookingSchema, dateSchema, estimate, today } from "@/lib/rentals";
 import { Prisma, EquipmentCategory, RentalStatus } from "@prisma/client";
 import { z } from "zod";
+import { normalizeEquipmentImages } from "@/lib/rentals/images";
 
 class Failure extends Error { constructor(message: string, public status = 400) { super(message); } }
 const fail = (message: string, status = 400): never => { throw new Failure(message,status); };
-async function identity() {
-  const id = (await auth())?.user?.id;
+async function identity(sessionId?: string | null) {
+  const id = sessionId === undefined ? (await auth())?.user?.id : sessionId;
   if (!id || isDemoUserId(id)) fail("Sign in to a registered account to use rentals.",401);
-  const user = await prisma.user.findUnique({where:{id},select:{id:true,isActive:true}});
+  const user = await prisma.user.findUnique({where:{id:id!},select:{id:true,isActive:true}});
   if (!user?.isActive) fail("Account unavailable.",403);
   return id!;
 }
@@ -35,8 +36,14 @@ async function checkSlot(tx: Prisma.TransactionClient, id:string, date:string, s
 const publicSelect = { id:true,name:true,category:true,otherName:true,description:true,condition:true,images:true,village:true,town:true,district:true,state:true,latitude:true,longitude:true,operatorAvailable:true,transportationAvailable:true,additionalCharges:true,conditions:true,available:true,workingStart:true,workingEnd:true,prices:true,owner:{select:{name:true}} } as const;
 export async function GET(request: Request) {
   try {
-    const userId = await identity();
     const p = new URL(request.url).searchParams;
+    const sessionId = (await auth())?.user?.id;
+    if (isDemoUserId(sessionId)) {
+      if (p.has("id")) fail("Equipment not found.", 404);
+      if (p.get("mode") === "bookings") return Response.json({ bookings: [], notifications: [], userId: sessionId });
+      return Response.json({ items: [], total: 0, page: 1 });
+    }
+    const userId = await identity(sessionId ?? null);
     if (p.get("mode")==="mine") {
       const items=await prisma.equipment.findMany({where:{ownerId:userId,archived:false},select:{...publicSelect,images:false},orderBy:{createdAt:"desc"},take:100});
       return Response.json({items:items.map(i=>({...i,images:["/api/rentals/image?id="+encodeURIComponent(i.id)+"&index=0"]}))});
@@ -47,7 +54,7 @@ export async function GET(request: Request) {
       return Response.json({bookings,notifications,userId});
     }
     if (p.get("id")) {
-      const item = await prisma.equipment.findUnique({where:{id:p.get("id")!},select:{...publicSelect,images:false}});
+      const item = await prisma.equipment.findFirst({where:{id:p.get("id")!,OR:[{archived:false},{ownerId:userId}]},select:{...publicSelect,images:false}});
       if (!item) fail("Equipment not found.",404);
       const date = dateSchema.parse(p.get("date") || today());
       const [blocks, bookings, imageCounts, owner] = await Promise.all([
@@ -96,6 +103,8 @@ export async function POST(request: Request) {
     const payload = JSON.parse(Buffer.concat(chunks).toString("utf8"));
     if (payload.action==="equipment") {
       const data=equipmentSchema.parse(payload.data);
+      try { data.images = await normalizeEquipmentImages(data.images); }
+      catch { fail("Choose valid JPEG equipment photos within the size limit."); }
       const {prices,...fields}=data;
       const item=await prisma.equipment.create({data:{...fields,ownerId:userId,prices:{create:prices}}});
       return Response.json({id:item.id},{status:201});
@@ -150,8 +159,8 @@ export async function PATCH(request: Request) {
           if(p.available===undefined) fail("Availability required.");
           await tx.equipment.update({where:{id:item.id},data:{available:p.available}});
         } else if(p.action==="unblock") {
-          await tx.equipmentBlock.deleteMany({where:{equipmentId:item.id,date:p.date,start:p.start,end:p.end}});
           if(!p.date || p.start===undefined || p.end===undefined) fail("Exact slot required.");
+          await tx.equipmentBlock.deleteMany({where:{equipmentId:item.id,date:p.date,start:p.start,end:p.end}});
         } else {
           if(!p.date || p.start===undefined || p.end===undefined || p.end<=p.start) fail("Valid slot required.");
           await checkSlot(tx,item.id,p.date!,p.start!,p.end!);

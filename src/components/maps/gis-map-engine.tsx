@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Layers,
   LoaderCircle,
   Locate,
   Map as MapIcon,
@@ -699,7 +698,6 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
 
       {showControls && <div className="liquid-glass-panel absolute right-3 top-3 z-[1000] flex items-center gap-1 rounded-xl border border-slate-200 bg-white/85 p-1 text-xs font-bold dark:border-slate-800 dark:bg-slate-900/85 max-[639px]:top-[7.5rem]">
         <button type="button" title="Satellite imagery" aria-pressed={currentMode === "satellite"} onClick={() => setCurrentMode("satellite")} className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2.5 py-1 transition-all ${currentMode === "satellite" ? "bg-emerald-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400"}`}><Satellite className="h-3.5 w-3.5" /><span className="hidden sm:inline">Satellite</span></button>
-        <button type="button" title="Satellite imagery with roads and place labels" aria-pressed={currentMode === "hybrid"} onClick={() => setCurrentMode("hybrid")} className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2.5 py-1 transition-all ${currentMode === "hybrid" ? "bg-emerald-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400"}`}><Layers className="h-3.5 w-3.5" /><span className="hidden sm:inline">Hybrid</span></button>
         <button type="button" title="Street map with roads and place names" aria-pressed={currentMode === "street"} onClick={() => setCurrentMode("street")} className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2.5 py-1 transition-all ${currentMode === "street" ? "bg-emerald-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400"}`}><MapIcon className="h-3.5 w-3.5" /><span className="hidden sm:inline">Street</span></button>
       </div>}
 

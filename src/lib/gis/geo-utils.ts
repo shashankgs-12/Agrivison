@@ -153,9 +153,7 @@ export async function reverseGeocodeAddress(
     const res = await fetch(
       `https://nominatim.openstreetmap.org/reverse?lat=${safeLat}&lon=${safeLng}&format=json`,
       {
-        headers: {
-          "User-Agent": "AgriVisionAI/2.0 (Agricultural GIS Platform)",
-        },
+        signal: AbortSignal.timeout(6000),
       }
     );
 
@@ -165,8 +163,8 @@ export async function reverseGeocodeAddress(
         return data.display_name;
       }
     }
-  } catch (err) {
-    console.warn("Reverse geocoding network error:", err);
+  } catch {
+    // Keep the coordinate fallback available when the service is offline.
   }
 
   return `${safeLat.toFixed(4)}°, ${safeLng.toFixed(4)}°`;

@@ -20,8 +20,8 @@ import { getDashboardText } from "@/lib/i18n/localization";
 export function StatCards() {
   const { language } = useLanguage();
   const copy = getDashboardText(language);
-  const { farms } = useFarms();
-  const { crops } = useCrops();
+  const { farms, loading: farmsLoading, error: farmsError } = useFarms();
+  const { crops, loading: cropsLoading, error: cropsError } = useCrops();
   const { diseaseRecords } = useDiseaseRecords();
 
   const totalFarmsCount = farms.length;
@@ -72,6 +72,8 @@ export function StatCards() {
   ];
 
   return (
+    <>
+    {(farmsError || cropsError) && <p role="alert" className="text-sm text-amber-300">{farmsError || cropsError}</p>}
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3 sm:gap-4 animate-stagger-in">
       {STATS.map((stat) => {
         const Icon = stat.Icon;
@@ -112,7 +114,7 @@ export function StatCards() {
               {stat.title}
             </p>
             <p className="text-xl font-bold text-slate-900 tracking-tight dark:text-white">
-              {stat.value}
+              {(stat.id === "farms" || stat.id === "area") && farmsLoading || stat.id === "crops" && cropsLoading ? "—" : stat.value}
             </p>
             <p className="text-[11px] text-slate-600 mt-1 dark:text-slate-400 font-medium">
               {stat.change}
@@ -121,5 +123,6 @@ export function StatCards() {
         );
       })}
     </div>
+    </>
   );
 }

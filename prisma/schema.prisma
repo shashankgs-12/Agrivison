@@ -39,6 +39,7 @@ model User {
   role          UserRole         @default(FARMER)
   subscription  SubscriptionTier @default(FREE)
   isActive      Boolean          @default(true)
+  notificationPreferences Json?
   accounts      Account[]
   sessions      Session[]
   farms         Farm[]
@@ -224,11 +225,13 @@ model Farm {
   latitude        Float?
   longitude       Float?
   boundary        Json?
+  surveyObservations Json?
   area            Float
   areaHectares    Float?
   perimeterMeters Float?
   soilType        String?
   waterSource     String?
+  irrigationDetails String?
   surveyMethod    String?
   requestKey      String?  @unique
   status          String   @default("Healthy")

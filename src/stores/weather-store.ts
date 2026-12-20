@@ -12,11 +12,14 @@ interface WeatherState {
   cachedAt: number | null;
   offlineMode: boolean;
   ownerId: string | null;
+  locationNotice: string | null;
   synchronizeOwner: () => void;
   fetchWeather: (lat?: number, lng?: number, locationNameOverride?: string) => Promise<void>;
   updateLocation: (lat: number, lng: number, locationNameOverride?: string) => Promise<void>;
   detectGPSAndFetch: () => Promise<void>;
 }
+
+let activeWeatherRequest: { key: string; controller: AbortController } | null = null;
 
 export const useWeatherStore = create<WeatherState>()(persist((set, get) => ({
   weather: null,
@@ -26,20 +29,28 @@ export const useWeatherStore = create<WeatherState>()(persist((set, get) => ({
   cachedAt: null,
   offlineMode: false,
   ownerId: null,
+  locationNotice: null,
 
   synchronizeOwner: () => {
     const ownerId = useAuthStore.getState().user?.uid ?? null;
     if (ownerId !== get().ownerId) {
-      set({ weather: null, userCoords: null, cachedAt: null, offlineMode: false, error: null, ownerId });
+      activeWeatherRequest?.controller.abort();
+      activeWeatherRequest = null;
+      set({ weather: null, userCoords: null, cachedAt: null, offlineMode: false, loading: false, error: null, locationNotice: null, ownerId });
     }
   },
 
   fetchWeather: async (lat = 12.9716, lng = 77.5946, locationNameOverride) => {
     get().synchronizeOwner();
+    const key = `${get().ownerId}:${lat}:${lng}`;
+    if (activeWeatherRequest?.key === key) return;
+    activeWeatherRequest?.controller.abort();
+    const controller = new AbortController();
+    activeWeatherRequest = { key, controller };
     set({ loading: true, error: null });
     try {
       const res = await fetch(`/api/weather?lat=${lat}&lng=${lng}`, {
-        signal: AbortSignal.timeout(9_000),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(9_000)]),
       });
       if (!res.ok) {
         throw new Error(`Weather fetch failed: ${res.statusText}`);
@@ -65,6 +76,7 @@ export const useWeatherStore = create<WeatherState>()(persist((set, get) => ({
           locationName: locationName || data.weather.locationName || "Mandya District, KA",
         };
 
+        if (controller.signal.aborted) return;
         set({
           weather: updatedWeather,
           loading: false,
@@ -76,13 +88,15 @@ export const useWeatherStore = create<WeatherState>()(persist((set, get) => ({
         throw new Error(data.error || "Invalid weather payload");
       }
     } catch (err: unknown) {
-      console.error("weatherStore fetch error:", err);
+      if (controller.signal.aborted) return;
       const message = err instanceof Error ? err.message : "Failed to load weather data";
       set({
         error: message,
         loading: false,
         offlineMode: Boolean(get().weather),
       });
+    } finally {
+      if (activeWeatherRequest?.controller === controller) activeWeatherRequest = null;
     }
   },
 
@@ -103,11 +117,13 @@ export const useWeatherStore = create<WeatherState>()(persist((set, get) => ({
 
   detectGPSAndFetch: async () => {
     get().synchronizeOwner();
+    set({ locationNotice: null });
     const defaultWeatherRequest = get().weather
       ? Promise.resolve()
       : get().fetchWeather(12.5218, 76.8951, "Mandya District, KA");
 
     if (typeof navigator === "undefined" || !navigator.geolocation) {
+      set({ locationNotice: "GPS is unavailable. Search for a location to choose a forecast." });
       await defaultWeatherRequest;
       return;
     }
@@ -117,8 +133,8 @@ export const useWeatherStore = create<WeatherState>()(persist((set, get) => ({
     const locationRequest = new Promise<GeolocationPosition | null>((resolve) => {
       navigator.geolocation.getCurrentPosition(
         resolve,
-        (err) => {
-          console.warn("GPS notice:", err.message);
+        () => {
+          set({ locationNotice: "GPS is unavailable. Showing the last selected or default location. Search to change it." });
           resolve(null);
         },
         { timeout: 4000, enableHighAccuracy: false, maximumAge: 300000 }
@@ -135,6 +151,14 @@ export const useWeatherStore = create<WeatherState>()(persist((set, get) => ({
 }), {
   name: "agrivision-weather-cache",
   storage: createJSONStorage(() => localStorage),
+  merge: (persisted, current) => {
+    const saved = persisted as Partial<WeatherState>;
+    return {
+      ...current,
+      ...saved,
+      weather: saved.weather?.source === "live" ? saved.weather : null,
+    };
+  },
   partialize: (state) => ({
     weather: state.weather,
     userCoords: state.userCoords,

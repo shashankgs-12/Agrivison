@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback } from "react";
+import { ApiResponseError, isAccessDenied } from "@/lib/api-response-error";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Crop } from "@/stores/crop-store";
 
 async function apiError(response: Response, fallback: string) {
   const payload = await response.json().catch(() => null) as { error?: string } | null;
-  return new Error(payload?.error || fallback);
+  return new ApiResponseError(payload?.error || fallback, response.status);
 }
 
 interface CropQueryData {
@@ -43,7 +44,11 @@ async function fetchCrops(userId: string): Promise<CropQueryData> {
     }
     return { crops: payload.crops, offline: false };
   } catch (error) {
-    if (cachedCrops) return { crops: cachedCrops, offline: true };
+    if (isAccessDenied(error)) {
+      try { localStorage.removeItem(`agrivision:crop-cache:${userId}`); } catch { /* Storage unavailable. */ }
+      throw error;
+    }
+    if (!(error instanceof ApiResponseError) && cachedCrops) return { crops: cachedCrops, offline: true };
     throw error;
   }
 }
@@ -81,7 +86,7 @@ export function useCrops(farmId?: string) {
     void queryClient.invalidateQueries({ queryKey: ["crops"] });
   }, [queryClient]);
 
-  const crops = userId ? cropsQuery.data?.crops ?? [] : [];
+  const crops = userId && !isAccessDenied(cropsQuery.error) ? cropsQuery.data?.crops ?? [] : [];
   const userCrops = farmId ? crops.filter((crop) => crop.farmId === farmId) : crops;
   const error = cropsQuery.error instanceof Error ? cropsQuery.error.message : null;
 

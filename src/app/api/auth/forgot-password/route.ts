@@ -50,6 +50,9 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }
+  if (process.env.NODE_ENV === "production" && (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL)) {
+    return NextResponse.json({ error: "Password reset email is temporarily unavailable. Contact support." }, { status: 503 });
+  }
 
   try {
     const email = parsed.data.email.toLowerCase();
@@ -93,11 +96,6 @@ export async function POST(request: NextRequest) {
       if (!response.ok) {
         console.error("Password reset email delivery failed", { status: response.status });
         return NextResponse.json({ error: "We could not send the reset email right now. Please try again later." }, { status: 503 });
-      }
-    } else {
-      console.info(`[password-reset] Local reset URL for ${user.email}: ${url}`);
-      if (process.env.NODE_ENV === "production") {
-        console.error("Password reset email is not configured; RESEND_API_KEY and RESEND_FROM_EMAIL are required.");
       }
     }
 

@@ -53,6 +53,15 @@ export default function LoginPage() {
   const recaptchaVerifierRef = useRef<RecaptchaVerifier | null>(null);
   const confirmationResultRef = useRef<ConfirmationResult | null>(null);
 
+  useEffect(()=>{
+    const code=new URLSearchParams(window.location.search).get("error");
+    if(!code)return;
+    const frame=window.requestAnimationFrame(()=>setErrorMsg(code==="OAuthAccountNotLinked"
+      ?"An account already uses this email. Sign in with your existing method."
+      :"Sign-in could not be completed. Retry or use your email and password. If it continues, contact support."));
+    return ()=>window.cancelAnimationFrame(frame);
+  },[]);
+
   useEffect(() => {
     if (sessionStatus !== "authenticated" || !currentSession?.user?.id) return;
 
