@@ -635,8 +635,10 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
     try {
       gpsWatchRef.current = navigator.geolocation.watchPosition((position) => {
         const fix = { lat: position.coords.latitude, lng: position.coords.longitude, accuracy: position.coords.accuracy };
+        if (!Number.isFinite(fix.lat) || !Number.isFinite(fix.lng) || !Number.isFinite(fix.accuracy) ||
+          fix.accuracy<=0 || Date.now()-position.timestamp>15000) return;
         if (!bestFixRef.current || fix.accuracy < bestFixRef.current.accuracy) bestFixRef.current = fix;
-        if (fix.accuracy <= 20) finish(fix);
+        if (fix.accuracy <= 1) finish(fix);
       }, (error) => {
         const message = error.code === error.PERMISSION_DENIED
           ? "Location access is blocked. Allow location access in your browser settings."
@@ -644,8 +646,8 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
             ? "Your current location is unavailable. Check GPS and retry."
             : "Finding your location took too long. Please retry.";
         finish(bestFixRef.current, message);
-      }, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
-      gpsTimeoutRef.current = window.setTimeout(() => finish(bestFixRef.current, "Could not get a GPS fix. Check location permission and retry."), 9000);
+      }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+      gpsTimeoutRef.current = window.setTimeout(() => finish(bestFixRef.current, "Could not get a GPS fix. Check location permission and retry."), 20000);
     } catch {
       setLocationError("Could not start GPS. Allow location access and retry.");
       setLocating(false);
@@ -689,7 +691,7 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
 
       {showLocationBadge && !searchError && !locationError && searchResults.length === 0 && <div title={detectedLocation?.accuracy ? "Accuracy is estimated by your device. Enable Precise location and move outdoors for a stronger GPS fix." : "Showing the selected map center. Refresh location to request a fresh GPS fix."} className={`liquid-glass-panel absolute ${showNavigationControls ? "top-[4.5rem]" : "top-3"} left-3 z-[1000] flex min-h-8 max-w-[min(22rem,calc(100%-1.5rem))] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs text-white shadow-md`}>
         <div className="flex items-center gap-1.5 font-bold text-emerald-400"><span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" /><span>{detectedLocation ? "Location found" : "Map ready"}</span></div>
-        {detectedLocation?.accuracy ? <><span className="text-slate-600">•</span><span className="text-[11px] font-medium text-slate-300">{detectedLocation.accuracy <= 20 ? "Precise" : "Reported"} ±{Math.round(detectedLocation.accuracy)}m</span></> : <><span className="text-slate-600">•</span><span className="font-mono text-[11px] text-slate-300">{center.lat.toFixed(4)}, {center.lng.toFixed(4)}</span></>}
+        {detectedLocation?.accuracy ? <><span className="text-slate-600">•</span><span className="text-[11px] font-medium text-slate-300">Reported ±{detectedLocation.accuracy.toFixed(1)}m</span></> : <><span className="text-slate-600">•</span><span className="font-mono text-[11px] text-slate-300">{center.lat.toFixed(4)}, {center.lng.toFixed(4)}</span></>}
       </div>}
 
       {(mapLoading || mapError) && <div role="status" className={`absolute bottom-3 left-14 z-[1000] max-w-[min(30rem,calc(100%-8rem))] rounded-lg border px-3 py-2 text-xs font-semibold shadow-lg ${mapError ? "border-rose-500/50 bg-slate-950/95 text-rose-100" : "pointer-events-none flex items-center gap-2 border-slate-700/80 bg-slate-950/85 text-white"}`}>

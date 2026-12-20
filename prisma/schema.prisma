@@ -48,6 +48,7 @@ model User {
   equipment     Equipment[]
   rentalBookings RentalBooking[] @relation("Renter")
   rentalNotifications RentalNotification[]
+  farmTasks     FarmTask[]
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 }
@@ -239,6 +240,7 @@ model Farm {
   updatedAt       DateTime @updatedAt
   owner           User?    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   crops           Crop[]
+  tasks           FarmTask[]
 }
 
 model Crop {
@@ -262,8 +264,60 @@ model Crop {
   createdAt                DateTime @default(now())
   updatedAt                DateTime @updatedAt
   farm                     Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  tasks                    FarmTask[]
 
   @@index([farmId])
+}
+
+model FarmTask {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  farmId          Int?
+  farm            Farm?    @relation(fields: [farmId], references: [id], onDelete: SetNull)
+  cropId          String?
+  crop            Crop?    @relation(fields: [cropId], references: [id], onDelete: SetNull)
+  title           String
+  description     String   @db.Text
+  notes           String   @db.Text
+  category        String
+  startDate       String
+  dueDate         String
+  startTime       String
+  endTime         String
+  timeZone        String
+  priority        String
+  color           String?
+  recurrence      String   @default("NONE")
+  repeatInterval  Int      @default(1)
+  repeatUntil     String?
+  reminderMinutes Int?
+  occurrences     TaskOccurrence[]
+  alerts          TaskAlert[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@index([userId, startDate])
+  @@index([userId, farmId])
+}
+
+model TaskOccurrence {
+  taskId String
+  date   String
+  status String
+  task   FarmTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  @@id([taskId, date])
+}
+
+model TaskAlert {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      FarmTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  date      String
+  kind      String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  @@unique([taskId, date, kind])
+  @@index([taskId, createdAt])
 }
 
 model PlantScan {

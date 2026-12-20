@@ -4,12 +4,14 @@ import React from "react";
 import { Bell, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { useDiseaseRecords } from "@/hooks/use-history";
 import { useRentalNotifications } from "@/hooks/use-rental-notifications";
+import { useTaskAlerts } from "@/hooks/use-task-alerts";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 
 export default function NotificationsPage() {
   const { diseaseRecords } = useDiseaseRecords();
   const { notices, markRead, error } = useRentalNotifications();
+  const { alerts,markRead:readTask,error:taskError }=useTaskAlerts();
   const [noticeError, setNoticeError] = React.useState("");
 
   return (
@@ -27,6 +29,16 @@ export default function NotificationsPage() {
         </div>
       </div>
 
+      {alerts.length>0&&<section className="space-y-2">
+        <h2 className="text-lg font-bold">Farm task reminders</h2>
+        {alerts.map(alert=><div key={alert.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-800/40 p-4">
+          <div><p className="font-semibold">{alert.kind==="OVERDUE"?"Overdue":"Reminder"} · {alert.task.title}</p>
+            <p className="text-xs text-zinc-400">{alert.date}</p></div>
+          <div className="flex gap-3 text-sm"><Link href="/calendar" className="text-emerald-400">Calendar</Link>
+            {!alert.readAt&&<button onClick={()=>void readTask(alert.id).catch(()=>setNoticeError("Could not mark the reminder as read."))}>Mark read</button>}</div>
+        </div>)}
+      </section>}
+      {taskError&&<p role="alert" className="text-rose-300">Task reminders could not be loaded.</p>}
       {notices.length > 0 && (
         <section className="space-y-2">
           <h2 className="text-lg font-bold">Rental updates</h2>
@@ -45,7 +57,7 @@ export default function NotificationsPage() {
         </section>
       )}
       {(error || noticeError) && <p role="alert" className="text-sm text-rose-500">{noticeError || "Rental notifications could not be loaded."}</p>}
-      {diseaseRecords.length === 0 && notices.length === 0 ? (
+      {diseaseRecords.length === 0 && notices.length === 0 && alerts.length===0 ? (
         <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center shadow-md dark:bg-slate-900 dark:border-slate-800 space-y-4">
           <div className="h-16 w-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto dark:bg-emerald-950/50">
             <CheckCircle2 className="h-8 w-8" />

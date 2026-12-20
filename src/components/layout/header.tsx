@@ -29,6 +29,7 @@ import { useDiseaseRecords } from "@/hooks/use-history";
 import { useFarms } from "@/hooks/use-farms";
 import { useCrops } from "@/hooks/use-crops";
 import { useRentalNotifications } from "@/hooks/use-rental-notifications";
+import { useTaskAlerts } from "@/hooks/use-task-alerts";
 
 type HeaderSearchResult = {
   id: string;
@@ -49,6 +50,8 @@ export function Header() {
   const { farms, loading: farmsLoading } = useFarms();
   const { crops, loading: cropsLoading } = useCrops();
   const { notices } = useRentalNotifications();
+  const { alerts:taskAlerts } = useTaskAlerts();
+  const unreadTasks = taskAlerts.filter(alert=>!alert.readAt);
   const unreadNotices = notices.filter((notice) => !notice.read);
 
   const [showNotifications, setShowNotifications] = useState(false);
@@ -298,7 +301,7 @@ export function Header() {
             aria-label="Notifications"
           >
             <Bell className="h-5 w-5" />
-            {(activeAlerts.length > 0 || unreadNotices.length > 0) && (
+            {(activeAlerts.length > 0 || unreadNotices.length > 0 || unreadTasks.length > 0) && (
               <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
             )}
           </button>
@@ -308,7 +311,7 @@ export function Header() {
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 mb-2">
                 <span className="font-bold text-sm text-slate-900 dark:text-white">Notifications</span>
                 <Badge className={activeAlerts.length > 0 ? "bg-rose-500 text-white" : "bg-emerald-600 text-white"}>
-                  {activeAlerts.length} Critical · {unreadNotices.length} unread
+                  {activeAlerts.length} Critical · {unreadNotices.length+unreadTasks.length} unread
                 </Badge>
               </div>
 
@@ -341,6 +344,10 @@ export function Header() {
                   {notice.message}
                 </p>
               ))}
+              {unreadTasks.slice(0,4).map(alert=><Link key={alert.id} href="/calendar" onClick={()=>setShowNotifications(false)}
+                className="block rounded-xl border border-emerald-800/40 bg-emerald-500/10 p-2 text-xs">
+                {alert.kind==="OVERDUE"?"Overdue":"Task reminder"} · {alert.task.title}
+              </Link>)}
               <Link href="/notifications" onClick={() => setShowNotifications(false)} className="mt-2 block text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 View all notifications
               </Link>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bell, CloudSun, Droplets, ShieldAlert, Sprout } from "lucide-react";
+import { ArrowLeft, Bell, CloudSun, Droplets, ShieldAlert, Sprout, CalendarDays } from "lucide-react";
 import { defaultNotificationPreferences, type NotificationPreferences } from "@/lib/notifications/preferences";
 
 const topics = [
@@ -10,6 +10,7 @@ const topics = [
   { key: "weather", title: "Weather and rain", Icon: CloudSun },
   { key: "irrigation", title: "Irrigation", Icon: Droplets },
   { key: "harvest", title: "Harvest reminders", Icon: Sprout },
+  { key: "taskReminders", title: "Calendar task reminders", Icon: CalendarDays },
 ] as const;
 
 export default function NotificationSettingsPage() {

@@ -18,6 +18,19 @@ const field = "min-w-0 w-full rounded-xl border border-emerald-900/60 bg-[#101b1
 const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50";
 const secondary = "inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-800/70 bg-[#182721] px-3 py-2 text-sm font-semibold text-emerald-100 hover:border-emerald-500";
 const panel = "min-w-0 rounded-2xl border border-emerald-900/50 bg-[#14211b] p-4 shadow-lg shadow-black/15 sm:p-5";
+function AvailabilitySwitch({available,onChange,disabled=false}:{available:boolean;onChange:()=>void;disabled?:boolean}) {
+  return <button type="button" role="switch" aria-label="Equipment availability" aria-checked={available}
+    disabled={disabled} onClick={onChange}
+    className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-emerald-900 bg-[#101b16] p-3 text-left disabled:opacity-60">
+    <span>Equipment availability</span>
+    <span className="flex shrink-0 items-center gap-2 text-sm">
+      <span className={available?"text-emerald-300":"text-red-400"}>{available?"Available":"Unavailable"}</span>
+      <span aria-hidden="true" className={"relative inline-block h-6 w-11 rounded-full transition-colors motion-reduce:transition-none "+(available?"bg-emerald-600":"bg-zinc-700")}>
+        <span className={"absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform motion-reduce:transition-none "+(available?"translate-x-5":"translate-x-0")}/>
+      </span>
+    </span>
+  </button>;
+}
 // Session-local cache. Clear on every successful write and when identity changes.
 const responses=new Map<string,{at:number;data:unknown}>();
 async function api(method:string, body?:unknown, query="", signal?:AbortSignal, onProgress?:(percent:number)=>void) {
@@ -70,6 +83,7 @@ export function RentalWorkspace() {
   const [uploadProgress,setUploadProgress]=useState<number|null>(null);
   const [images,setImages]=useState<string[]>([]),[chosen,setChosen]=useState<string[]>(["HOUR"]);
   const [available,setAvailable]=useState(true);
+  const availabilityPending=useRef(false);
   const uploadRef=useRef<HTMLInputElement>(null);
   const addImages=(files:File[])=>void run(async()=>{
     if(images.length+files.length>3) throw new Error("Choose up to three images.");
@@ -124,7 +138,8 @@ export function RentalWorkspace() {
   });};
   const visibleItems=items;
   const changeAvailability=()=> {
-    if(!selected || busy) return;
+    if(!selected || busy || availabilityPending.current) return;
+    availabilityPending.current=true;
     const item=selected, next=!item.available;
     const apply=(value:boolean)=>{
       setSelected(old=>old?.id===item.id?{...old,available:value}:old);
@@ -135,6 +150,7 @@ export function RentalWorkspace() {
     void run(async()=>{
       try { await update({action:"availability",id:item.id,available:next}); }
       catch(error) { apply(item.available); throw error; }
+      finally { availabilityPending.current=false; }
       setMessage("Availability updated.");
     });
   };
@@ -221,7 +237,7 @@ export function RentalWorkspace() {
       <h3 className="border-b border-emerald-900 pb-2 font-semibold text-emerald-300">Availability and working hours</h3>
       <div className="grid gap-3 sm:grid-cols-2"><label>Working start<input name="start" type="time" defaultValue="09:00" required className={field}/></label><label>Working end<input name="end" type="time" defaultValue="17:00" required className={field}/></label>
       <label>Additional charges (₹)<input name="charges" type="number" min="0" step=".01" defaultValue="0" className={field}/></label></div>
-      <button type="button" role="switch" aria-checked={available} onClick={()=>setAvailable(!available)} className="flex w-full items-center justify-between rounded-xl border border-emerald-900 bg-[#101b16] p-3"><span>Equipment availability</span><span className="flex items-center gap-2 text-sm"><span className={available?"text-emerald-300":"text-red-400"}>{available?"Available":"Unavailable"}</span><span className={"relative h-6 w-11 rounded-full transition-colors "+(available?"bg-emerald-600":"bg-zinc-700")}><span className={"absolute top-1 h-4 w-4 rounded-full bg-white transition-transform "+(available?"translate-x-6":"translate-x-1")}/></span></span></button>
+      <AvailabilitySwitch available={available} onChange={()=>setAvailable(v=>!v)}/>
       <div className="grid gap-3 sm:grid-cols-2">
         {[["operator","Operator / driver available"],["transport","Transportation available"]].map(([name,text])=><label key={name} className="flex cursor-pointer items-center justify-between rounded-xl border border-emerald-900 bg-[#101b16] p-3">
           {text}<input name={name} type="checkbox" className="h-5 w-5 accent-emerald-500"/>
@@ -251,9 +267,7 @@ export function RentalWorkspace() {
           {[...slots,...blocks].length?[...slots,...blocks].map((s,i)=><p key={i} className="rounded-lg bg-rose-950/50 px-3 py-2 text-rose-200">{time(s.start)} – {time(s.end)} unavailable</p>):<p className="text-emerald-300">No reserved or blocked slots for this date.</p>}
         </div>
         {owner ? <div className="space-y-3">
-          <button type="button" role="switch" aria-label="Equipment availability" aria-checked={selected.available} className={secondary+" w-full justify-between"} disabled={busy} onClick={changeAvailability}>
-            <span>Equipment availability</span><span className={selected.available?"text-emerald-300":"text-red-400"}>{selected.available?"Available":"Unavailable"}</span>
-          </button>
+          <AvailabilitySwitch available={selected.available} disabled={busy} onChange={changeAvailability}/>
           <form className="space-y-2" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void run(async()=>{await update({action:"block",id:selected.id,date,start:minutes(String(f.get("s"))),end:minutes(String(f.get("e")))});await details(selected.id,date);});}}>
             <label>Block from<input name="s" type="time" required className={field}/></label><label>Until<input name="e" type="time" required className={field}/></label><button className={button} disabled={busy}>Block time</button>
           </form>

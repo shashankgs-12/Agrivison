@@ -55,7 +55,7 @@ await farmer(`/api/crops/${crop.id}`,{method:'PATCH',status:404,body:{name:'Unau
 await owner(`/api/crops/${crop.id}`,{method:'PATCH',body:{name:'Updated paddy',area:0.2}});
 await owner(`/api/crops/${crop.id}`,{method:'PATCH',status:400,body:{area:99999}});
 assert.equal((await owner('/api/crops')).crops[0].name,'Updated paddy');
-const prefs = {disease:false,weather:true,irrigation:true,harvest:false};
+const prefs = {disease:false,weather:true,irrigation:true,harvest:false,taskReminders:true};
 await owner('/api/users/me/notification-preferences',{method:'PATCH',body:prefs});
 assert.deepEqual((await owner('/api/users/me/notification-preferences')).preferences,prefs);
 await owner('/api/feedback',{method:'POST',status:201,body:{type:'ISSUE',description:'Disposable integration feedback'}});

@@ -21,6 +21,7 @@ import {
   LogOut,
   MessageSquareText,
   Tractor,
+  CalendarDays,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useUIStore } from "@/stores/ui-store";
@@ -48,6 +49,7 @@ const MOBILE_DRAWER_NAV = [
   { name: "My Farms", href: "/farms", icon: Map },
   { name: "Crops", href: "/crops", icon: Sprout },
   { name: "Rent Equipment", href: "/rent-equipment", icon: Tractor },
+  { name: "Calendar & Tasks", href: "/calendar", icon: CalendarDays },
   { name: "Disease Scanner", href: "/disease-detection", icon: Scan },
   { name: "Plant ID", href: "/plant-identification", icon: Sparkles },
   { name: "Weather", href: "/weather", icon: CloudSun },
@@ -181,7 +183,7 @@ export function MobileDrawer() {
                         : "text-zinc-500 group-hover:text-zinc-800 dark:text-zinc-400 dark:group-hover:text-zinc-100"
                     )}
                   />
-                  <span>{item.href === "/feedback" || item.href === "/rent-equipment" ? item.name : copy.nav[DRAWER_NAV_KEY_BY_HREF[item.href]]}</span>
+                  <span>{DRAWER_NAV_KEY_BY_HREF[item.href] ? copy.nav[DRAWER_NAV_KEY_BY_HREF[item.href]] : item.name}</span>
                 </Link>
               );
             })}

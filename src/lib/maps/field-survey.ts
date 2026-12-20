@@ -79,11 +79,11 @@ export function assessFix(
     [last.lat, last.lng],
     [p.lat, p.lng],
   );
-  if (distance > Math.max(30, Math.min(seconds, 15) * 8 + (p.accuracy + last.accuracy) * 0.5))
+  if (distance > Math.max(5, Math.min(seconds, 15) * 4 + p.accuracy + last.accuracy))
     return "jump";
   if (
     distance <
-    Math.max(2, Math.min(6, Math.min(p.accuracy, last.accuracy) * 0.3))
+    Math.max(0.25, Math.min(6, Math.min(p.accuracy, last.accuracy) * 0.3))
   )
     return "duplicate";
   return "accept";

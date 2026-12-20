@@ -37,6 +37,8 @@ const fix = {
   speed: null,
 };
 test("rejects poor, duplicate and jumping fixes", () => {
+  assert.equal(assessFix({ ...fix, accuracy: 1.01 }, null, 1), "poor");
+  assert.equal(assessFix({ ...fix, accuracy: 0.9 }, null, 1), "accept");
   assert.equal(assessFix({ ...fix, accuracy: 66 }, null), "poor");
   assert.equal(assessFix({ ...fix, timestamp: 2000 }, fix), "duplicate");
   assert.equal(assessFix({ ...fix, lat: 16, timestamp: 2000 }, fix), "jump");

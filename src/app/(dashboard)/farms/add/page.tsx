@@ -79,7 +79,7 @@ export default function AddFarmPage() {
   const [trackingStatus, setTrackingStatus] = useState<TrackingStatus>("idle");
   const [liveTrackPoints, setLiveTrackPoints] = useState<[number, number][]>([]);
   const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
-  const [accuracyLimit, setAccuracyLimit] = useState(25);
+  const [accuracyLimit, setAccuracyLimit] = useState(1);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<{
     lat: number;
@@ -133,6 +133,9 @@ export default function AddFarmPage() {
     setGpsError(null);setGpsStatus("Waiting for GPS");
     sourceRef.current.start(p=>{
       if(!sourceRef.current.active)return;
+      if(Date.now()-p.timestamp>15000 || p.timestamp>Date.now()+5000){
+        setGpsStatus("Stale GPS fix");setGpsError("Waiting for a fresh GPS reading.");return;
+      }
       lastSignalAtRef.current=Date.now();
       setGpsAccuracy(p.accuracy);
       if(Number.isFinite(p.lat)&&Number.isFinite(p.lng)) setUserLocation({lat:p.lat,lng:p.lng,accuracy:p.accuracy});
@@ -491,8 +494,9 @@ export default function AddFarmPage() {
             Maximum accepted GPS error
             <select value={accuracyLimit} disabled={trackingStatus!=="idle"} onChange={e=>setAccuracyLimit(Number(e.target.value))}
               className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white">
-              {[10,15,25].map(n=><option key={n} value={n}>{n} metres</option>)}
+              {[1,3,5,10,15,25].map(n=><option key={n} value={n}>{n} metre{n===1?"":"s"}</option>)}
             </select>
+            <span className="basis-full text-xs text-slate-400">The 1 m setting accepts only fixes reported within 1 m. Most phones cannot reliably achieve this. Move outdoors, enable precise location, or explicitly choose a wider threshold.</span>
           </label>}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
