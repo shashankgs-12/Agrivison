@@ -85,11 +85,14 @@ export default function DiseaseDetectionPage() {
     if (!user?.uid) return;
     const pending = getQueuedDiseaseScan(user.uid);
     if (!pending) return;
-    setSelectedImage(pending.image);
-    setLinkedCropId(pending.cropId || "");
-    setQueuedLanguage(pending.language);
-    setQueuedScan(true);
-    setErrorMsg("A compressed scan is saved on this device. Reconnect to the internet and retry it.");
+    const frame=window.requestAnimationFrame(()=>{
+      setSelectedImage(pending.image);
+      setLinkedCropId(pending.cropId || "");
+      setQueuedLanguage(pending.language);
+      setQueuedScan(true);
+      setErrorMsg("A compressed scan is saved on this device. Reconnect to the internet and retry it.");
+    });
+    return ()=>window.cancelAnimationFrame(frame);
   }, [user?.uid]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {

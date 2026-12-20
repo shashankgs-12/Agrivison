@@ -22,7 +22,8 @@ export default function ResetPasswordPage() {
   const strength = useMemo(() => passwordStrength(password), [password]);
 
   useEffect(() => {
-    setToken(new URLSearchParams(window.location.search).get("token") || "");
+    const frame=window.requestAnimationFrame(()=>setToken(new URLSearchParams(window.location.search).get("token") || ""));
+    return ()=>window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {

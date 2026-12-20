@@ -38,8 +38,8 @@ export async function GET(request: Request) {
     const userId = await identity();
     const p = new URL(request.url).searchParams;
     if (p.get("mode")==="mine") {
-      const items=await prisma.equipment.findMany({where:{ownerId:userId},select:publicSelect,orderBy:{createdAt:"desc"},take:100});
-      return Response.json({items:items.map(i=>({...i,images:i.images.slice(0,1).map(()=>"/api/rentals/image?id="+encodeURIComponent(i.id)+"&index=0")}))});
+      const items=await prisma.equipment.findMany({where:{ownerId:userId,archived:false},select:{...publicSelect,images:false},orderBy:{createdAt:"desc"},take:100});
+      return Response.json({items:items.map(i=>({...i,images:["/api/rentals/image?id="+encodeURIComponent(i.id)+"&index=0"]}))});
     }
     if (p.get("mode")==="bookings") {
       const bookings = await prisma.rentalBooking.findMany({where:{OR:[{farmerId:userId},{equipment:{ownerId:userId}}]},include:{equipment:{select:{id:true,name:true,ownerId:true}},farmer:{select:{name:true}}},orderBy:{createdAt:"desc"},take:100});
@@ -47,21 +47,23 @@ export async function GET(request: Request) {
       return Response.json({bookings,notifications,userId});
     }
     if (p.get("id")) {
-      const item = await prisma.equipment.findUnique({where:{id:p.get("id")!},select:publicSelect});
+      const item = await prisma.equipment.findUnique({where:{id:p.get("id")!},select:{...publicSelect,images:false}});
       if (!item) fail("Equipment not found.",404);
       const date = dateSchema.parse(p.get("date") || today());
-      const [blocks, bookings] = await Promise.all([
+      const [blocks, bookings, imageCounts, owner] = await Promise.all([
         prisma.equipmentBlock.findMany({where:{equipmentId:item!.id,date}}),
-        prisma.rentalBooking.findMany({where:{equipmentId:item!.id,date,status:"CONFIRMED"},select:{start:true,end:true}})
+        prisma.rentalBooking.findMany({where:{equipmentId:item!.id,date,status:"CONFIRMED"},select:{start:true,end:true}}),
+        prisma.$queryRaw<Array<{count:number}>>`SELECT cardinality(images) AS count FROM "Equipment" WHERE id = ${item!.id}`,
+        prisma.equipment.findUnique({where:{id:item!.id},select:{ownerId:true,contactPhone:true}})
       ]);
-      const owner = await prisma.equipment.findUnique({where:{id:item!.id},select:{ownerId:true,contactPhone:true}});
-      return Response.json({item:{...item,images:item!.images.map((_,i)=>"/api/rentals/image?id="+encodeURIComponent(item!.id)+"&index="+i)},blocks,bookings,isOwner:owner?.ownerId===userId, ...(owner?.ownerId===userId ? {contactPhone:owner.contactPhone}: {})});
+      return Response.json({item:{...item,images:Array.from({length:imageCounts[0]?.count||0},(_,i)=>"/api/rentals/image?id="+encodeURIComponent(item!.id)+"&index="+i)},blocks,bookings,isOwner:owner?.ownerId===userId, ...(owner?.ownerId===userId ? {contactPhone:owner.contactPhone}: {})});
     }
     const page = Math.max(1,Math.min(10000,Number(p.get("page"))||1));
     const category = p.get("category");
     const min = p.get("min"), max = p.get("max");
     const amount = (s:string|null) => s === null || s === "" ? undefined : z.coerce.number().min(0).max(10000000).parse(s);
     const where: Prisma.EquipmentWhereInput = {
+      archived:false,
       ...(p.get("q") ? {name:{contains:p.get("q")!.slice(0,120),mode:"insensitive"}} : {}),
       ...(category ? {category:z.nativeEnum(EquipmentCategory).parse(category)} : {}),
       ...(p.get("town") ? {town:{contains:p.get("town")!.slice(0,100),mode:"insensitive"}} : {}), ...(p.get("district") ? {district:{contains:p.get("district")!.slice(0,100),mode:"insensitive"}} : {}), ...(p.get("state") ? {state:{contains:p.get("state")!.slice(0,100),mode:"insensitive"}} : {}),
@@ -77,10 +79,10 @@ export async function GET(request: Request) {
       where.id={in:nearby.map(x=>x.id)};
     }
     const [items,total] = await Promise.all([
-      prisma.equipment.findMany({where,select:publicSelect,orderBy:[{available:"desc"},{createdAt:"desc"}],skip:(Math.floor(page)-1)*12,take:12}),
+      prisma.equipment.findMany({where,select:{...publicSelect,images:false},orderBy:[{available:"desc"},{createdAt:"desc"}],skip:(Math.floor(page)-1)*12,take:12}),
       prisma.equipment.count({where})
     ]);
-    return Response.json({items:items.map(i=>({...i,images:i.images.slice(0,1).map(()=>"/api/rentals/image?id="+encodeURIComponent(i.id)+"&index=0")})),total,page:Math.floor(page)});
+    return Response.json({items:items.map(i=>({...i,images:["/api/rentals/image?id="+encodeURIComponent(i.id)+"&index=0"]})),total,page:Math.floor(page)});
   } catch(e) { return errorResponse(e); }
 }
 export async function POST(request: Request) {
@@ -106,7 +108,7 @@ export async function POST(request: Request) {
         const existing=await tx.rentalBooking.findUnique({where:{farmerId_requestKey:{farmerId:userId,requestKey:b.requestKey}}});
         if(existing) return existing;
         if(item.ownerId===userId) fail("You cannot book your own equipment.");
-        if(!item.available || b.start<item.workingStart || b.end>item.workingEnd) fail("Outside available working hours.",409);
+        if(item.archived || !item.available || b.start<item.workingStart || b.end>item.workingEnd) fail("Outside available working hours.",409);
         await checkSlot(tx,item.id,b.date,b.start,b.end);
         const price=item.prices.find(p=>p.unit===b.unit);
         if(!price) fail("Pricing method unavailable.");
@@ -157,6 +159,22 @@ export async function PATCH(request: Request) {
         }
       });
     }
+    return Response.json({ok:true});
+  } catch(e) { return errorResponse(e); }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const userId=await identity();
+    const id=new URL(request.url).searchParams.get("id");
+    if(!id) fail("Equipment ID required.");
+    await prisma.$transaction(async tx=>{
+      const item=await lock(tx,id!);
+      if(item.ownerId!==userId) fail("Forbidden.",403);
+      const active=await tx.rentalBooking.findFirst({where:{equipmentId:id!,status:{in:["PENDING","CONFIRMED"]}}});
+      if(active) fail("Resolve pending and confirmed bookings before removing this equipment.",409);
+      await tx.equipment.update({where:{id:id!},data:{archived:true,available:false}});
+    });
     return Response.json({ok:true});
   } catch(e) { return errorResponse(e); }
 }

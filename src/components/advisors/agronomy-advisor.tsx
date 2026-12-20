@@ -100,9 +100,12 @@ export function AgronomyAdvisor({ type }: AgronomyAdvisorProps) {
       if (!cached) return;
       const parsed = JSON.parse(cached) as { recommendation?: Recommendation; missingInputs?: string[] };
       if (parsed.recommendation) {
-        setRecommendation(parsed.recommendation);
-        setMissingInputs(Array.isArray(parsed.missingInputs) ? parsed.missingInputs : []);
-        setError(null);
+        const frame=window.requestAnimationFrame(()=>{
+          setRecommendation(parsed.recommendation!);
+          setMissingInputs(Array.isArray(parsed.missingInputs) ? parsed.missingInputs : []);
+          setError(null);
+        });
+        return ()=>window.cancelAnimationFrame(frame);
       }
     } catch {
       // Invalid or blocked cache data is ignored; the live advisor remains available.
