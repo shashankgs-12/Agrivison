@@ -6,7 +6,7 @@ import { useAuthStore } from "@/stores/auth-store";
 const categories = ["TRACTOR","PLOUGH","CULTIVATOR","ROTAVATOR","SEED_DRILL","HARVESTER","TRACTOR_TRAILER","SPRAYER","POWER_TILLER","OTHER"];
 const units = ["HOUR","DAY","ACRE"];
 const label = (s:string) => s.toLowerCase().replaceAll("_"," ").replace(/^./, c=>c.toUpperCase());
-type Item = {id:string;name:string;category:string;description:string;condition:string;images:string[];village:string;town:string;district:string;state:string;available:boolean;workingStart:number;workingEnd:number;operatorAvailable:boolean;transportationAvailable:boolean;additionalCharges:number;conditions:string;owner:{name:string|null};prices:{unit:string;amount:string}[]};
+type Item = {id:string;name:string;category:string;otherName?:string|null;description:string;condition:string;images:string[];village:string;town:string;district:string;state:string;available:boolean;workingStart:number;workingEnd:number;operatorAvailable:boolean;transportationAvailable:boolean;additionalCharges:number;conditions:string;owner:{name:string|null};prices:{unit:string;amount:string}[]};
 type Slot = {start:number;end:number};
 type Booking = Slot & {id:string;date:string;unit:string;status:string;estimatedPrice:string;equipment:{id:string;name:string;ownerId:string};farmer:{name:string|null}};
 type Notice = {id:string;message:string;read:boolean};
@@ -37,9 +37,11 @@ async function imageData(file:File):Promise<string> {
   } finally { bitmap.close(); }
 }
 export function RentalWorkspace() {
-  const [tab,setTab]=useState<"market"|"add"|"bookings"|"details">("market");
+  const [tab,setTab]=useState<"market"|"add"|"bookings"|"details"|"mine">("market");
+  const [mine,setMine]=useState<Item[]>([]);
   const [items,setItems]=useState<Item[]>([]),[total,setTotal]=useState(0),[page,setPage]=useState(1);
-  const [filters,setFilters]=useState({q:"",category:"",village:"",min:"",max:"",available:"",near:""});
+  const [filters,setFilters]=useState({q:"",category:"",village:"",town:"",district:"",state:"",min:"",max:"",available:"",near:""});
+  const [searchOpen,setSearchOpen]=useState(false),[locationOpen,setLocationOpen]=useState(false),[category,setCategory]=useState("TRACTOR");
   const [coords,setCoords]=useState<{lat:number;lng:number}|null>(null);
   const [selected,setSelected]=useState<Item|null>(null),[slots,setSlots]=useState<Slot[]>([]),[blocks,setBlocks]=useState<Slot[]>([]);
   const [owner,setOwner]=useState(false),[phone,setPhone]=useState(""),[date,setDate]=useState(localDate);
@@ -57,13 +59,14 @@ export function RentalWorkspace() {
   },[filters,page,coords]);
   useEffect(()=>{if(tab!=="market")return; let active=true; const timer=setTimeout(()=>{void loadMarket().catch(e=>{if(active)setError(e.message)});},250);return()=>{active=false;clearTimeout(timer)}},[tab,loadMarket]);
   useEffect(()=>{if(tab!=="bookings")return; void api("GET",undefined,"?mode=bookings").then(d=>{setBookings(d.bookings);setNotices(d.notifications);setUserId(d.userId)}).catch(e=>setError(e.message));},[tab]);
+  useEffect(()=>{if(tab==="mine") void api("GET",undefined,"?mode=mine").then(d=>setMine(d.items)).catch(e=>setError(e.message));},[tab]);
   const details=async(id:string,d:string)=>{const data=await api("GET",undefined,"?"+new URLSearchParams({id,date:d}));setSelected(data.item);setSlots(data.bookings);setBlocks(data.blocks);setOwner(data.isOwner);setPhone(data.contactPhone||"");};
-  const open=(id:string)=>run(async()=>{setDate(localDate());const d=await api("GET",undefined,"?"+new URLSearchParams({id,date:localDate()}));setSelected(d.item);setSlots(d.bookings);setBlocks(d.blocks);setOwner(d.isOwner);setPhone(d.contactPhone||"");setUnit(d.item.prices[0].unit);setGallery(0);setTab("details");});
+  const open=(id:string)=>run(async()=>{setDate(localDate());setTab("details");setSelected([...items,...mine].find(i=>i.id===id)||null);setOwner(false);setPhone("");setSlots([]);setBlocks([]);setGallery(0);const d=await api("GET",undefined,"?"+new URLSearchParams({id,date:localDate()}));setSelected(d.item);setSlots(d.bookings);setBlocks(d.blocks);setOwner(d.isOwner);setPhone(d.contactPhone||"");setUnit(d.item.prices[0].unit);});
   const update=async(data:unknown)=>{await api("PATCH",data);};
-  const navigate=(t:typeof tab)=>{setTab(t);setError("");setMessage("");};
+  const navigate=(t:typeof tab)=>{setTab(t);window.scrollTo({top:0,behavior:"smooth"});setError("");setMessage("");};
   const submitEquipment=(e:React.FormEvent<HTMLFormElement>)=>{e.preventDefault(); const f=new FormData(e.currentTarget);void run(async()=>{
-    const data={name:f.get("name"),category:f.get("category"),description:f.get("description"),condition:f.get("condition"),images,village:f.get("village"),town:f.get("town"),district:f.get("district"),state:f.get("state"),contactPhone:f.get("phone"),latitude:f.get("lat")?Number(f.get("lat")):null,longitude:f.get("lng")?Number(f.get("lng")):null,operatorAvailable:f.has("operator"),transportationAvailable:f.has("transport"),additionalCharges:Number(f.get("charges")),conditions:f.get("conditions"),available:f.has("available"),workingStart:minutes(String(f.get("start"))),workingEnd:minutes(String(f.get("end"))),prices:chosen.map(unit=>({unit,amount:Number(f.get(unit))}))};
-    const result=await api("POST",{action:"equipment",data}); await details(result.id,localDate());setDate(localDate());setGallery(0);setTab("details");setImages([]);setMessage("Equipment published.");
+    const data={name:f.get("name"),otherName:String(f.get("otherName")||""),category:f.get("category"),description:f.get("description"),condition:f.get("condition"),images,village:f.get("village"),town:f.get("town"),district:f.get("district"),state:f.get("state"),contactPhone:f.get("phone"),latitude:f.get("lat")?Number(f.get("lat")):null,longitude:f.get("lng")?Number(f.get("lng")):null,operatorAvailable:f.has("operator"),transportationAvailable:f.has("transport"),additionalCharges:Number(f.get("charges")),conditions:f.get("conditions"),available:f.has("available"),workingStart:minutes(String(f.get("start"))),workingEnd:minutes(String(f.get("end"))),prices:chosen.map(unit=>({unit,amount:Number(f.get(unit))}))};
+    await api("POST",{action:"equipment",data}); setImages([]);setTab("mine");setPage(1);setMessage("Equipment published.");
   });};
   const [unit,setUnit]=useState("HOUR"),[start,setStart]=useState("09:00"),[end,setEnd]=useState("10:00"),[quantity,setQuantity]=useState(1);
   const price=selected?.prices.find(p=>p.unit===unit);
@@ -78,61 +81,57 @@ export function RentalWorkspace() {
   return <div className="mx-auto max-w-7xl space-y-5 text-zinc-100">
     <div className="rounded-2xl border border-emerald-800/60 bg-gradient-to-br from-emerald-950 to-[#14211b] p-5 sm:p-7">
       <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-300"><Tractor size={18}/> AgriVision marketplace</p>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Rent Equipment</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Rental Manager</h1><button className={button+" bg-gradient-to-r from-emerald-700 to-emerald-500 shadow-lg shadow-emerald-950/50"} onClick={()=>navigate("add")}><Plus size={18}/> Add Equipment</button></div>
       <p className="mt-1 text-sm text-zinc-300">Find machinery near your farm and manage rental requests.</p>
     </div>
     <div className="flex flex-wrap gap-2">
       <button className={tab==="market"?button:secondary} onClick={()=>navigate("market")}>Marketplace</button>
-      <button className={tab==="add"?button:secondary} onClick={()=>navigate("add")}><Plus size={16}/> Add equipment</button>
+
+      <button className={tab==="mine"?button:secondary} onClick={()=>navigate("mine")}>My Equipment</button>
       <button className={tab==="bookings"?button:secondary} onClick={()=>navigate("bookings")}><CalendarDays size={16}/> My bookings & requests</button>
     </div>
     {error && <p role="alert" className="rounded-xl border border-rose-800 bg-rose-950/60 p-3 text-sm">{error}</p>}
     {message && <p role="status" className="rounded-xl border border-emerald-700 bg-emerald-950 p-3 text-sm">{message}</p>}
+    {(searchOpen||locationOpen)&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={()=>{setSearchOpen(false);setLocationOpen(false)}}><section role="dialog" aria-modal="true" aria-label={locationOpen?"Location":"Search equipment"} className={panel+" w-full max-w-md max-h-[85dvh] overflow-y-auto space-y-3"} onClick={e=>e.stopPropagation()}>
+      <h2 className="text-xl font-bold">{locationOpen?"Location":"Search equipment"}</h2>
+      {searchOpen&&<><label>Equipment name<input className={field} value={filters.q} onChange={e=>setFilters({...filters,q:e.target.value})}/></label><label>Category<select className={field} value={filters.category} onChange={e=>setFilters({...filters,category:e.target.value})}><option value="">All categories</option>{categories.map(c=><option key={c} value={c}>{label(c)}</option>)}</select></label>
+      <label>Availability<select className={field} value={filters.available} onChange={e=>setFilters({...filters,available:e.target.value})}><option value="">All</option><option value="true">Available</option><option value="false">Unavailable</option></select></label>
+      {(["min","max"] as const).map(k=><label key={k}>{k==="min"?"Minimum price":"Maximum price"}<input type="number" min="0" className={field} value={filters[k]} onChange={e=>setFilters({...filters,[k]:e.target.value})}/></label>)}</>}
+      {locationOpen&&(["village","town","district","state"] as const).map(k=><label key={k}>{label(k)}<input className={field} value={filters[k]} onChange={e=>setFilters({...filters,[k]:e.target.value})}/></label>)}
+      <button className={button} onClick={()=>{setPage(1);setSearchOpen(false);setLocationOpen(false)}}>Apply</button>
+    </section></div>}
     {tab==="market" && <>
-      <div className={panel}>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <label>Equipment name<input className={field} value={filters.q} onChange={e=>{setPage(1);setFilters({...filters,q:e.target.value})}} placeholder="Search machinery"/></label>
-          <label>Category<select className={field} value={filters.category} onChange={e=>{setPage(1);setFilters({...filters,category:e.target.value})}}><option value="">All categories</option>{categories.map(c=><option key={c} value={c}>{label(c)}</option>)}</select></label>
-          <label>Village<input className={field} value={filters.village} onChange={e=>{setPage(1);setFilters({...filters,village:e.target.value})}}/></label>
-          <label>Availability<select className={field} value={filters.available} onChange={e=>{setPage(1);setFilters({...filters,available:e.target.value})}}><option value="">All</option><option value="true">Available</option><option value="false">Unavailable</option></select></label>
-          <label>Minimum price<input className={field} type="number" min="0" value={filters.min} onChange={e=>{setPage(1);setFilters({...filters,min:e.target.value})}}/></label>
-          <label>Maximum price<input className={field} type="number" min="0" value={filters.max} onChange={e=>{setPage(1);setFilters({...filters,max:e.target.value})}}/></label>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button className={secondary} onClick={()=>{if(coords){setCoords(null);setPage(1);return;} if(!navigator.geolocation){setError("Location is unavailable.");return;} navigator.geolocation.getCurrentPosition(p=>{setCoords({lat:p.coords.latitude,lng:p.coords.longitude});setPage(1);},()=>setError("Location permission unavailable."),{timeout:10000});}}>{coords?"Clear nearby filter":"Within 25 km of my location"}</button>
-          <span className="text-xs text-zinc-400">Nearby results require listing coordinates.</span>
-        </div>
-      </div>
+      <div className={panel+" flex flex-wrap items-center justify-between gap-3"}><span className="font-semibold">Equipment marketplace</span><div className="flex gap-2"><button className={secondary} onClick={()=>setLocationOpen(true)}>{[filters.village,filters.town,filters.district,filters.state].filter(Boolean).join(", ")||"Location"}</button><button className={secondary} onClick={()=>setSearchOpen(true)}><Search size={16}/> Search</button></div></div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {visibleItems.map(i=><article key={i.id} className="overflow-hidden rounded-2xl border border-emerald-900/60 bg-[#14211b] transition hover:border-emerald-600">
           {/* User uploads are bounded JPEG data URLs. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={i.images[0]} alt={i.name} className="aspect-[16/10] w-full object-cover" loading="lazy"/>
-          <div className="space-y-2 p-4"><div className="flex flex-wrap justify-between gap-2 text-xs text-emerald-300"><span>{label(i.category)}</span><span>{i.available?"Available":"Unavailable"}</span></div>
+          <div className="space-y-2 p-4"><div className="flex flex-wrap justify-between gap-2 text-xs text-emerald-300"><span>{i.category==="OTHER"&&i.otherName?i.otherName:label(i.category)}</span><span className={i.available?"text-emerald-300":"text-red-400"}>{i.available?"Available":"Unavailable"}</span></div>
           <h2 className="break-words text-xl font-bold">{i.name}</h2><p className="text-sm text-zinc-300">{i.owner.name||"Farmer"} · {i.village}</p>
           <p className="font-semibold">{i.prices.map(p=>money(p.amount)+" / "+label(p.unit)).join(" · ")}</p>
-          <button className={secondary} onClick={()=>void open(i.id)}>View details</button></div>
+          <button className={secondary} disabled={busy} onClick={()=>void open(i.id)}>View details</button></div>
         </article>)}
       </div>
       {!items.length && <p className={panel}>No equipment found. Try adjusting your filters or add a listing.</p>}
       <div className="flex items-center gap-3"><button className={secondary} disabled={page===1} onClick={()=>setPage(page-1)}><ChevronLeft size={16}/> Previous</button><span>Page {page}</span><button className={secondary} disabled={page*12>=total} onClick={()=>setPage(page+1)}>Next <ChevronRight size={16}/></button></div>
     </>}
+    {tab==="mine" && <section className={panel}><h2 className="text-xl font-bold">My Equipment</h2>{!mine.length&&<p>No listings yet.</p>}{mine.map(i=><article key={i.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-900 py-3"><span>{i.name} · {i.available?"Available":"Unavailable"}</span><button className={secondary} onClick={()=>void open(i.id)}>Manage</button></article>)}</section>}
     {tab==="add" && <form className={panel+" space-y-4"} onSubmit={submitEquipment}>
       <h2 className="text-xl font-bold">List equipment</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label>Name<input name="name" className={field} required maxLength={120}/></label>
-        <label>Category<select name="category" className={field}>{categories.map(c=><option key={c} value={c}>{label(c)}</option>)}</select></label>
-        <label>Condition<input name="condition" className={field} required placeholder="e.g. Good"/></label>
+        <label>Category<select name="category" className={field} value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(c=><option key={c} value={c}>{label(c)}</option>)}</select></label>
+        {category==="OTHER"&&<label>Other equipment name<input name="otherName" className={field} required maxLength={120}/></label>}
+      <label>Condition<input name="condition" className={field} required placeholder="e.g. Good"/></label>
         <label>Owner name<input className={field} value={user?.name||"Farmer"} readOnly/></label>
         <label>Mobile number (private)<input name="phone" type="tel" className={field} defaultValue={user?.phone||""} required/></label>
         {["village","town","district","state"].map(k=><label key={k}>{label(k)}<input name={k} className={field} required maxLength={100}/></label>)}
       </div>
-      <button type="button" className={secondary} onClick={()=>{if(!navigator.geolocation){setError("Location unavailable.");return;}navigator.geolocation.getCurrentPosition(p=>{const f=document.getElementById("rental-lat") as HTMLInputElement|null;const g=document.getElementById("rental-lng") as HTMLInputElement|null;if(f)f.value=String(p.coords.latitude);if(g)g.value=String(p.coords.longitude);},()=>setError("Location permission unavailable."));}}>Use current location</button>
-      <div className="grid gap-3 sm:grid-cols-2"><label>Latitude (optional)<input id="rental-lat" name="lat" type="number" min="-90" max="90" step="any" className={field}/></label><label>Longitude (optional)<input id="rental-lng" name="lng" type="number" min="-180" max="180" step="any" className={field}/></label></div>
       <label>Description<textarea name="description" className={field} required maxLength={3000}/></label>
-      <label>Equipment photos (1–3)<input className={field} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>{const files=Array.from(e.target.files||[]);void run(async()=>{if(files.length>3)throw new Error("Choose up to three images.");setImages(await Promise.all(files.map(imageData)));});}}/></label>
+      <label>Equipment photos (1–3)<input className={field+" mt-2 border-dashed file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-4 file:py-2 file:text-white"} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>{const files=Array.from(e.target.files||[]);void run(async()=>{if(files.length>3)throw new Error("Choose up to three images.");setImages(await Promise.all(files.map(imageData)));});}}/></label>
       <div className="flex gap-2">{images.map((src,i)=><img key={i} src={src} alt={"Preview "+(i+1)} className="h-16 w-20 rounded-lg object-cover"/>)}</div>
-      <fieldset><legend className="font-semibold">Pricing methods</legend><div className="grid gap-3 sm:grid-cols-3">{units.map(u=><div key={u}><label className="flex items-center gap-2"><input type="checkbox" checked={chosen.includes(u)} onChange={e=>setChosen(e.target.checked?[...chosen,u]:chosen.filter(x=>x!==u))}/>{label(u)}</label>{chosen.includes(u)&&<input name={u} aria-label={"Price per "+u} type="number" min=".01" step=".01" required className={field}/>}</div>)}</div></fieldset>
+      <fieldset><legend className="font-semibold">Pricing methods</legend><div className="grid gap-3 sm:grid-cols-3">{units.map(u=><div key={u}><label className={"flex cursor-pointer items-center gap-2 rounded-xl border p-3 "+(chosen.includes(u)?"border-emerald-400 bg-emerald-900/60":"border-emerald-900 bg-[#101b16]")}><input type="checkbox" checked={chosen.includes(u)} onChange={e=>setChosen(e.target.checked?[...chosen,u]:chosen.filter(x=>x!==u))}/>{label(u)}</label>{chosen.includes(u)&&<input name={u} aria-label={"Price per "+u} type="number" min=".01" step=".01" required className={field}/>}</div>)}</div></fieldset>
       <div className="grid gap-3 sm:grid-cols-2"><label>Working start<input name="start" type="time" defaultValue="09:00" required className={field}/></label><label>Working end<input name="end" type="time" defaultValue="17:00" required className={field}/></label>
       <label>Additional charges (₹)<input name="charges" type="number" min="0" step=".01" defaultValue="0" className={field}/></label></div>
       <div className="flex flex-wrap gap-4">{[["operator","Operator available"],["transport","Transportation available"],["available","Available"]].map(([n,t])=><label key={n} className="flex items-center gap-2"><input type="checkbox" name={n} defaultChecked={n==="available"}/>{t}</label>)}</div>
@@ -144,7 +143,7 @@ export function RentalWorkspace() {
         <button className={secondary} onClick={()=>navigate("market")}><ArrowLeft size={16}/> Marketplace</button>
         <img src={selected.images[gallery]} alt={selected.name} className="aspect-[16/10] w-full rounded-xl object-cover"/>
         <div className="flex gap-2">{selected.images.map((src,i)=><button key={i} onClick={()=>setGallery(i)} aria-label={"Show photo "+(i+1)}><img src={src} alt="" className={"h-14 w-16 rounded-lg object-cover "+(gallery===i?"ring-2 ring-emerald-400":"")}/></button>)}</div>
-        <h2 className="text-2xl font-bold">{selected.name}</h2><p className="text-emerald-300">{label(selected.category)} · {selected.condition}</p>
+        <h2 className="text-2xl font-bold">{selected.name}</h2><p className="text-emerald-300">{selected.category==="OTHER"&&selected.otherName?selected.otherName:label(selected.category)} · {selected.condition}</p>
         <p>{selected.description}</p><p>{selected.owner.name||"Farmer"} · {selected.village}, {selected.town}, {selected.district}, {selected.state}</p>
         {owner&&<p>Private contact: {phone}</p>}
         <p>{selected.prices.map(p=>money(p.amount)+" / "+label(p.unit)).join(" · ")}</p>

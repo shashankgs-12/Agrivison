@@ -84,6 +84,7 @@ model Equipment {
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   name String
   category EquipmentCategory
+  otherName String?
   description String @db.Text
   condition String
   images String[]

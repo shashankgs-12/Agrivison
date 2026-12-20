@@ -32,11 +32,15 @@ async function checkSlot(tx: Prisma.TransactionClient, id:string, date:string, s
   ]);
   if (block || booking) fail("This time slot is unavailable.",409);
 }
-const publicSelect = { id:true,name:true,category:true,description:true,condition:true,images:true,village:true,town:true,district:true,state:true,latitude:true,longitude:true,operatorAvailable:true,transportationAvailable:true,additionalCharges:true,conditions:true,available:true,workingStart:true,workingEnd:true,prices:true,owner:{select:{name:true}} } as const;
+const publicSelect = { id:true,name:true,category:true,otherName:true,description:true,condition:true,images:true,village:true,town:true,district:true,state:true,latitude:true,longitude:true,operatorAvailable:true,transportationAvailable:true,additionalCharges:true,conditions:true,available:true,workingStart:true,workingEnd:true,prices:true,owner:{select:{name:true}} } as const;
 export async function GET(request: Request) {
   try {
     const userId = await identity();
     const p = new URL(request.url).searchParams;
+    if (p.get("mode")==="mine") {
+      const items=await prisma.equipment.findMany({where:{ownerId:userId},select:publicSelect,orderBy:{createdAt:"desc"},take:100});
+      return Response.json({items:items.map(i=>({...i,images:i.images.slice(0,1).map(()=>"/api/rentals/image?id="+encodeURIComponent(i.id)+"&index=0")}))});
+    }
     if (p.get("mode")==="bookings") {
       const bookings = await prisma.rentalBooking.findMany({where:{OR:[{farmerId:userId},{equipment:{ownerId:userId}}]},include:{equipment:{select:{id:true,name:true,ownerId:true}},farmer:{select:{name:true}}},orderBy:{createdAt:"desc"},take:100});
       const notifications = await prisma.rentalNotification.findMany({where:{userId},orderBy:{createdAt:"desc"},take:50});
@@ -51,7 +55,7 @@ export async function GET(request: Request) {
         prisma.rentalBooking.findMany({where:{equipmentId:item!.id,date,status:"CONFIRMED"},select:{start:true,end:true}})
       ]);
       const owner = await prisma.equipment.findUnique({where:{id:item!.id},select:{ownerId:true,contactPhone:true}});
-      return Response.json({item,blocks,bookings,isOwner:owner?.ownerId===userId, ...(owner?.ownerId===userId ? {contactPhone:owner.contactPhone}: {})});
+      return Response.json({item:{...item,images:item!.images.map((_,i)=>"/api/rentals/image?id="+encodeURIComponent(item!.id)+"&index="+i)},blocks,bookings,isOwner:owner?.ownerId===userId, ...(owner?.ownerId===userId ? {contactPhone:owner.contactPhone}: {})});
     }
     const page = Math.max(1,Math.min(10000,Number(p.get("page"))||1));
     const category = p.get("category");
@@ -60,6 +64,7 @@ export async function GET(request: Request) {
     const where: Prisma.EquipmentWhereInput = {
       ...(p.get("q") ? {name:{contains:p.get("q")!.slice(0,120),mode:"insensitive"}} : {}),
       ...(category ? {category:z.nativeEnum(EquipmentCategory).parse(category)} : {}),
+      ...(p.get("town") ? {town:{contains:p.get("town")!.slice(0,100),mode:"insensitive"}} : {}), ...(p.get("district") ? {district:{contains:p.get("district")!.slice(0,100),mode:"insensitive"}} : {}), ...(p.get("state") ? {state:{contains:p.get("state")!.slice(0,100),mode:"insensitive"}} : {}),
       ...(p.get("village") ? {village:{contains:p.get("village")!.slice(0,100),mode:"insensitive"}} : {}),
       ...(p.has("available") ? {available:p.get("available")==="true"} : {}),
       ...(min || max ? {prices:{some:{amount:{gte:amount(min),lte:amount(max)}}}} : {})
@@ -75,7 +80,7 @@ export async function GET(request: Request) {
       prisma.equipment.findMany({where,select:publicSelect,orderBy:[{available:"desc"},{createdAt:"desc"}],skip:(Math.floor(page)-1)*12,take:12}),
       prisma.equipment.count({where})
     ]);
-    return Response.json({items,total,page:Math.floor(page)});
+    return Response.json({items:items.map(i=>({...i,images:i.images.slice(0,1).map(()=>"/api/rentals/image?id="+encodeURIComponent(i.id)+"&index=0")})),total,page:Math.floor(page)});
   } catch(e) { return errorResponse(e); }
 }
 export async function POST(request: Request) {

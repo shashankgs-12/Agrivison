@@ -11,6 +11,7 @@ const minute = z.number().int().min(0).max(1440);
 export const interval = z.object({ start: minute, end: minute }).refine(v => v.end > v.start, "End must follow start");
 export const equipmentSchema = z.object({
   name: z.string().trim().min(2).max(120), category: z.enum(EquipmentCategory),
+  otherName: z.string().trim().max(120).optional(),
   description: z.string().trim().min(1).max(3000), condition: z.string().trim().min(1).max(80),
   images: z.array(z.string().max(350000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/).refine(s => {
     const b = Buffer.from(s.split(",")[1], "base64");
@@ -25,7 +26,7 @@ export const equipmentSchema = z.object({
   additionalCharges: z.number().min(0).max(1000000), conditions: z.string().trim().max(2000),
   available: z.boolean(), workingStart: minute, workingEnd: minute,
   prices: z.array(z.object({ unit: z.enum(RentalUnit), amount: z.number().positive().max(10000000) })).min(1).max(3)
-}).refine(v => v.workingEnd > v.workingStart && new Set(v.prices.map(p=>p.unit)).size === v.prices.length && (v.latitude == null) === (v.longitude == null), "Check working hours, coordinates and pricing methods");
+}).refine(v => v.workingEnd > v.workingStart && new Set(v.prices.map(p=>p.unit)).size === v.prices.length && (v.latitude == null) === (v.longitude == null) && (v.category !== "OTHER" || !!v.otherName), "Check working hours, category name and pricing methods");
 export const bookingSchema = z.object({
   requestKey: z.string().uuid(), equipmentId: z.string().min(1), date: dateSchema,
   start: minute, end: minute, unit: z.enum(RentalUnit), quantity: z.number().positive().max(10000),
