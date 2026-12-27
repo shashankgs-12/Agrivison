@@ -10,12 +10,12 @@ export function FarmEdit({ farm }: { farm: Farm }) {
     [notice, setNotice] = useState("");
   const [water, setWater] = useState(farm.waterSource || "");
   const field =
-    "w-full rounded-xl border border-emerald-900 bg-[#101b16] p-3 text-white";
+    "w-full rounded-xl border border-slate-200 bg-white p-3 text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20";
   return (
     <div className="space-y-3">
       <button
         type="button"
-        className="rounded-xl border border-emerald-700 px-4 py-2 text-emerald-200"
+        className="rounded-xl border border-emerald-200 bg-white px-4 py-2 text-emerald-800 hover:bg-emerald-50"
         onClick={() => setOpen(!open)}
       >
         {open ? "Cancel editing" : "Edit farm information"}
@@ -23,7 +23,7 @@ export function FarmEdit({ farm }: { farm: Farm }) {
       {notice && <p role="status">{notice}</p>}
       {open && (
         <form
-          className="grid gap-3 rounded-2xl border border-emerald-900 bg-[#14211b] p-4 sm:grid-cols-2"
+          className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2"
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy) return;

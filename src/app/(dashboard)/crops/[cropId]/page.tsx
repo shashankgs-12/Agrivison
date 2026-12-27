@@ -17,7 +17,7 @@ export default function CropDetailsPage() {
   if (!crop) {
     return (
       <div className="mx-auto max-w-2xl space-y-4 py-12 text-center">
-        <Sprout className="mx-auto h-12 w-12 text-slate-400" />
+        <Sprout className="mx-auto h-12 w-12 text-slate-600" />
         <h1 className="text-xl font-bold text-slate-900 dark:text-white">{loading ? "Loading crop…" : "Crop Not Found"}</h1>
         {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
         <p className="text-sm text-slate-500 dark:text-slate-400">

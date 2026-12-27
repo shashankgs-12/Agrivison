@@ -4,16 +4,21 @@ import { cn } from "@/lib/utils/cn";
 export const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "rounded-2xl border border-zinc-200/80 bg-white text-zinc-900 shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-slate-900 dark:text-zinc-100",
-      className
-    )}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const isInteractive = typeof props.onClick === "function" || props.role === "button";
+
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm transition-[border-color,box-shadow,transform] duration-200 dark:border-zinc-800 dark:bg-slate-900 dark:text-zinc-100",
+        isInteractive && "cursor-pointer hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/30",
+        className
+      )}
+      {...props}
+    />
+  );
+});
 Card.displayName = "Card";
 
 export const CardHeader = React.forwardRef<

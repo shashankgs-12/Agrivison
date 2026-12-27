@@ -50,18 +50,18 @@ export default function NotificationSettingsPage() {
 
   return <div className="mx-auto max-w-3xl space-y-5">
     <div className="flex items-center gap-3">
-      <Link href="/settings" aria-label="Back to settings" className="rounded-xl border border-emerald-900 p-3"><ArrowLeft size={18}/></Link>
-      <div><h1 className="text-2xl font-bold">Notification settings</h1><p className="text-sm text-slate-400">Manage advisory preferences for your account.</p></div>
+      <Link href="/settings" aria-label="Back to settings" className="rounded-xl border border-slate-200 p-3"><ArrowLeft size={18}/></Link>
+      <div><h1 className="text-2xl font-bold">Notification settings</h1><p className="text-sm text-slate-600">Manage advisory preferences for your account.</p></div>
     </div>
-    <div className="rounded-2xl border border-emerald-900 bg-[#14211b] p-5">
+    <div className="rounded-2xl border border-slate-200 bg-white p-5">
       <h2 className="flex items-center gap-2 font-semibold"><Bell size={18} className="text-emerald-300"/> Delivery</h2>
-      <p className="mt-2 text-sm text-slate-300">Booking updates appear in the app. Push, SMS and WhatsApp delivery are currently unavailable.</p>
+      <p className="mt-2 text-sm text-slate-900">Booking updates appear in the app. Push, SMS and WhatsApp delivery are currently unavailable.</p>
     </div>
-    <form onSubmit={save} className="space-y-4 rounded-2xl border border-emerald-900 bg-[#14211b] p-5">
+    <form onSubmit={save} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
       <h2 className="font-semibold">Advisory topics</h2>
-      <p className="text-sm text-slate-400">These preferences are saved for your account. Automated advisory delivery is not currently scheduled.</p>
+      <p className="text-sm text-slate-600">These preferences are saved for your account. Automated advisory delivery is not currently scheduled.</p>
       <fieldset disabled={loading || saving} className="grid gap-3 sm:grid-cols-2">
-        {topics.map(({ key, title, Icon }) => <label key={key} className="flex cursor-pointer items-center gap-3 rounded-xl border border-emerald-900 bg-[#101b16] p-4">
+        {topics.map(({ key, title, Icon }) => <label key={key} className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
           <Icon size={20} className="text-emerald-300"/><span className="flex-1 text-sm font-semibold">{title}</span>
           <input type="checkbox" checked={preferences[key]} onChange={event => setPreferences(old => ({ ...old, [key]: event.target.checked }))} className="h-5 w-5 accent-emerald-500"/>
         </label>)}

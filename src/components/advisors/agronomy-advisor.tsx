@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  CalendarDays,
   CheckCircle2,
   CloudSun,
   Droplets,
@@ -217,11 +218,11 @@ export function AgronomyAdvisor({ type }: AgronomyAdvisorProps) {
   };
 
   if (farmsLoading || cropsLoading) {
-    return <div role="status" className="mx-auto max-w-4xl py-12 text-center text-sm text-slate-400">Loading your farms and crops…</div>;
+    return <div role="status" className="mx-auto max-w-4xl py-12 text-center text-sm text-slate-600">Loading your farms and crops…</div>;
   }
 
   if (farmsError || cropsError) {
-    return <p role="alert" className="mx-auto max-w-4xl rounded-xl border border-rose-800 bg-rose-950/30 p-4 text-sm text-rose-200">{farmsError || cropsError}</p>;
+    return <p role="alert" className="mx-auto max-w-4xl rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{farmsError || cropsError}</p>;
   }
 
   if (farms.length === 0 || crops.length === 0) {
@@ -229,14 +230,14 @@ export function AgronomyAdvisor({ type }: AgronomyAdvisorProps) {
     return (
       <div className="mx-auto max-w-4xl space-y-6">
         <header>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-white"><Icon className="h-7 w-7 text-emerald-400" />{title}</h1>
-          <p className="mt-1 text-sm text-slate-400">{copy.description}</p>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900"><Icon className="h-7 w-7 text-emerald-700" />{title}</h1>
+          <p className="mt-1 text-sm text-slate-600">{copy.description}</p>
           <div className="mt-2"><OfflineModeBadge cachedData={offline} hasCachedData={farms.length > 0 && crops.length > 0} /></div>
         </header>
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           {needsFarm ? <MapPin className="mx-auto h-10 w-10 text-emerald-400" /> : <Sprout className="mx-auto h-10 w-10 text-emerald-400" />}
-          <h2 className="mt-3 text-lg font-bold text-white">{needsFarm ? copy.addFarm : copy.registerCrop}</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">{needsFarm ? copy.addFarmDetail : copy.registerCropDetail}</p>
+          <h2 className="mt-3 text-lg font-bold text-slate-900">{needsFarm ? copy.addFarm : copy.registerCrop}</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">{needsFarm ? copy.addFarmDetail : copy.registerCropDetail}</p>
           <Link href={needsFarm ? "/farms/add" : "/crops"} className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white hover:bg-emerald-500">{needsFarm ? copy.addFarm : copy.registerCrop}</Link>
         </div>
       </div>
@@ -245,7 +246,7 @@ export function AgronomyAdvisor({ type }: AgronomyAdvisorProps) {
 
   if (!crop || !farm || !lifecycle) {
     return (
-      <div className="mx-auto max-w-4xl rounded-2xl border border-slate-800 bg-slate-900 p-6 text-sm text-slate-300">
+      <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-900">
         {copy.noFarmLink} <Link href="/crops" className="font-bold text-emerald-400 underline">Crop Management</Link>
       </div>
     );
@@ -255,37 +256,37 @@ export function AgronomyAdvisor({ type }: AgronomyAdvisorProps) {
     <div className="mx-auto max-w-5xl space-y-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-white"><Icon className="h-7 w-7 text-emerald-400" />{title}</h1>
-          <p className="mt-1 text-sm text-slate-400">{copy.description}</p>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900"><Icon className="h-7 w-7 text-emerald-700" />{title}</h1>
+          <p className="mt-1 text-sm text-slate-600">{copy.description}</p>
         </div>
-        <Link href={type === "irrigation" ? "/fertilizer" : "/irrigation"} className="text-sm font-bold text-emerald-400 hover:text-emerald-300">
+        <Link href={type === "irrigation" ? "/fertilizer" : "/irrigation"} className="text-sm font-bold text-emerald-700 hover:text-emerald-800">
           {type === "irrigation" ? copy.openFertilizer : copy.openIrrigation}
         </Link>
       </header>
 
-      <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-lg sm:p-6">
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <div className="grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div>
-            <label htmlFor={`${type}-crop`} className="mb-2 block text-sm font-bold text-white">{copy.chooseCrop}</label>
+            <label htmlFor={`${type}-crop`} className="mb-2 block text-sm font-bold text-slate-900">{copy.chooseCrop}</label>
             <select
               id={`${type}-crop`}
               value={crop.id}
               onChange={(event) => handleCropChange(event.target.value)}
-              className="min-h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30"
+              className="min-h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
             >
             {crops.map((item) => <option key={item.id} value={item.id}>{item.name}{item.variety ? ` · ${item.variety}` : ""} — {item.farmName || farms.find((itemFarm) => itemFarm.id === item.farmId)?.name || "Farm"}</option>)}
             </select>
             <div className="mt-3 flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full bg-slate-800 px-3 py-1.5 text-slate-200">{crop.name}{crop.variety ? ` · ${crop.variety}` : ""}</span>
-              <span className="rounded-full bg-slate-800 px-3 py-1.5 text-slate-200">{lifecycle.ageLabel} · {lifecycle.stage}</span>
-                <span className="rounded-full bg-slate-800 px-3 py-1.5 text-slate-200">{crop.area} acres · {crop.waterNeed} water need</span>
+              <span className="rounded-full bg-slate-100 px-3 py-1.5 text-slate-900">{crop.name}{crop.variety ? ` · ${crop.variety}` : ""}</span>
+              <span className="rounded-full bg-slate-100 px-3 py-1.5 text-slate-900">{lifecycle.ageLabel} · {lifecycle.stage}</span>
+                <span className="rounded-full bg-slate-100 px-3 py-1.5 text-slate-900">{crop.area} acres · {crop.waterNeed} water need</span>
             </div>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="flex items-center gap-1.5 text-sm font-bold text-white"><MapPin className="h-4 w-4 text-emerald-400" />{farm.name}</p>
-                <p className="mt-1 text-xs leading-5 text-slate-400">{farm.location || `${farm.coordinates.lat.toFixed(4)}, ${farm.coordinates.lng.toFixed(4)}`}</p>
+                <p className="flex items-center gap-1.5 text-sm font-bold text-slate-900"><MapPin className="h-4 w-4 text-emerald-700" />{farm.name}</p>
+                <p className="mt-1 text-xs leading-5 text-slate-600">{farm.location || `${farm.coordinates.lat.toFixed(4)}, ${farm.coordinates.lng.toFixed(4)}`}</p>
                 <p className="mt-1 text-xs text-slate-500">{copy.soil}: {crop.soilType || farm.soilType || copy.notRecorded} · {copy.waterSource}: {farm.waterSource || copy.notRecorded}</p>
               </div>
               <Button type="button" variant="outline" size="sm" onClick={() => loadFieldWeather()} disabled={weatherLoading} aria-label="Refresh selected farm weather">
@@ -295,27 +296,28 @@ export function AgronomyAdvisor({ type }: AgronomyAdvisorProps) {
             </div>
             {fieldWeather ? (
               <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-                <span className="rounded-lg bg-slate-900 p-2 text-slate-300">{fieldWeather.temperature}°C · {fieldWeather.condition}</span>
-                <span className="rounded-lg bg-slate-900 p-2 text-slate-300">Rain {fieldWeather.rainProbability}%</span>
-                <span className="rounded-lg bg-slate-900 p-2 text-slate-300">Humidity {fieldWeather.humidity}%</span>
-                <span className="rounded-lg bg-slate-900 p-2 text-slate-300">Soil model {fieldWeather.soilMoisture === null ? "unavailable" : `${fieldWeather.soilMoisture.toFixed(2)} m³/m³`}</span>
+                <span className="rounded-lg bg-white p-2 text-slate-900">{fieldWeather.temperature}°C · {fieldWeather.condition}</span>
+                <span className="rounded-lg bg-white p-2 text-slate-900">Rain {fieldWeather.rainProbability}%</span>
+                <span className="rounded-lg bg-white p-2 text-slate-900">Humidity {fieldWeather.humidity}%</span>
+                <span className="rounded-lg bg-white p-2 text-slate-900">Soil model {fieldWeather.soilMoisture === null ? "unavailable" : `${fieldWeather.soilMoisture.toFixed(2)} m³/m³`}</span>
               </div>
             ) : (
-              <p className="mt-3 flex items-center gap-2 text-xs text-amber-300"><CloudSun className="h-4 w-4 shrink-0" />{copy.liveWeatherPending}</p>
+              <p className="mt-3 flex items-center gap-2 text-xs text-amber-800"><CloudSun className="h-4 w-4 shrink-0" />{copy.liveWeatherPending}</p>
             )}
-            {weatherError && <p role="status" className="mt-2 text-xs text-amber-200">{weatherError}</p>}
+            <p className="mt-2 text-[11px] text-slate-600">Soil moisture is a weather-provider model estimate, not a field sensor reading.</p>
+            {weatherError && <p role="status" className="mt-2 text-xs text-amber-800">{weatherError}</p>}
           </div>
         </div>
 
         {type === "fertilizer" && (
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs text-slate-300">
-            <p className="font-bold text-white">{copy.diseaseContext}</p>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-xs text-slate-700">
+            <p className="font-bold text-slate-900">{copy.diseaseContext}</p>
             <p className="mt-1">{crop.diseaseStatus || `${copy.noDisease} ${crop.name}. Disease scan history is not stored with this crop record.`}</p>
           </div>
         )}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-2xl text-xs leading-5 text-slate-400">{copy.safetyIntro}</p>
+          <p className="max-w-2xl text-xs leading-5 text-slate-600">{copy.safetyIntro}</p>
           <Button type="button" onClick={handleGenerate} disabled={loading} className="w-full sm:w-auto">
             {loading ? <><LoaderCircle className="h-4 w-4 animate-spin" /> {copy.loading}</> : <><Icon className="h-4 w-4" /> {copy.generate}</>}
           </Button>
@@ -323,29 +325,29 @@ export function AgronomyAdvisor({ type }: AgronomyAdvisorProps) {
       </section>
 
       {loading && (
-        <div role="status" className="flex items-center gap-3 rounded-2xl border border-emerald-900/70 bg-emerald-950/30 p-5 text-sm text-emerald-100">
-          <LoaderCircle className="h-5 w-5 animate-spin text-emerald-400" /> {copy.loadingDetail}
+        <div role="status" className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900">
+          <LoaderCircle className="h-5 w-5 animate-spin text-emerald-700" /> {copy.loadingDetail}
         </div>
       )}
 
       {error && !loading && (
-        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-rose-900 bg-rose-950/30 p-4 text-sm text-rose-200 sm:flex-row sm:items-center sm:justify-between">
+        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 sm:flex-row sm:items-center sm:justify-between">
           <span className="flex items-start gap-2"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</span>
           <Button type="button" variant="outline" size="sm" onClick={handleGenerate}>{copy.retry}</Button>
         </div>
       )}
 
       {recommendation && !loading && (
-        <section className="space-y-4 rounded-2xl border border-emerald-900/70 bg-slate-900 p-5 shadow-xl sm:p-6" aria-live="polite">
+        <section className="space-y-4 rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6" aria-live="polite">
           {type === "irrigation" ? (() => {
             const advice = recommendation as IrrigationRecommendation;
             const positive = advice.action === "WAIT" || advice.action === "REDUCE";
             return <>
               <div className="flex items-start gap-3">
-                {positive ? <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-400" /> : <Droplets className="mt-0.5 h-6 w-6 shrink-0 text-blue-300" />}
-                <div><p className="text-xs font-bold uppercase tracking-wider text-emerald-300">{copy.recommendation} · {crop.name}</p><h2 className="mt-1 text-xl font-black text-white">{advice.headline}</h2></div>
+                {positive ? <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" /> : <Droplets className="mt-0.5 h-6 w-6 shrink-0 text-blue-700" />}
+                <div><p className="text-xs font-bold uppercase tracking-wider text-emerald-700">{copy.recommendation} · {crop.name}</p><h2 className="mt-1 text-xl font-black text-slate-900">{advice.headline}</h2></div>
               </div>
-              <p className="text-sm leading-6 text-slate-200">{advice.recommendation}</p>
+              <p className="text-sm leading-6 text-slate-900">{advice.recommendation}</p>
               <div className="grid gap-3 md:grid-cols-3">
                 <AdviceDetail title={copy.why} text={advice.why} />
                 <AdviceDetail title={copy.when} text={advice.timing} />
@@ -355,30 +357,45 @@ export function AgronomyAdvisor({ type }: AgronomyAdvisorProps) {
           })() : (() => {
             const advice = recommendation as FertilizerRecommendation;
             return <>
-              <div className="flex items-start gap-3"><FlaskConical className="mt-0.5 h-6 w-6 shrink-0 text-emerald-400" /><div><p className="text-xs font-bold uppercase tracking-wider text-emerald-300">{copy.recommendation} · {crop.name}</p><h2 className="mt-1 text-xl font-black text-white">{advice.nutrientFocus}</h2></div></div>
-              <p className="text-sm leading-6 text-slate-200">{advice.recommendation}</p>
+              <div className="flex items-start gap-3"><FlaskConical className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" /><div><p className="text-xs font-bold uppercase tracking-wider text-emerald-700">{copy.recommendation} · {crop.name}</p><h2 className="mt-1 text-xl font-black text-slate-900">{advice.nutrientFocus}</h2></div></div>
+              <p className="text-sm leading-6 text-slate-900">{advice.recommendation}</p>
               <div className="grid gap-3 md:grid-cols-2"><AdviceDetail title={copy.why} text={advice.why} /><AdviceDetail title={copy.timing} text={advice.timing} /><AdviceDetail title={copy.application} text={advice.applicationGuidance} /><AdviceDetail title={copy.disease} text={advice.diseaseConsideration} /></div>
-              <div className="rounded-xl border border-amber-700/70 bg-amber-950/30 p-3 text-xs leading-5 text-amber-100"><strong>{copy.safety}:</strong> {advice.caution}</div>
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><strong>{copy.safety}:</strong> {advice.caution}</div>
             </>;
           })()}
           {missingInputs.length > 0 && (
-            <div className="rounded-xl border border-amber-900/70 bg-amber-950/20 p-3">
-              <p className="text-xs font-bold text-amber-200">{copy.missing}</p>
-              <ul className="mt-2 list-inside list-disc space-y-1 text-xs leading-5 text-amber-100/90">{missingInputs.map((item) => <li key={item}>{item}</li>)}</ul>
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+              <p className="text-xs font-bold text-amber-900">{copy.missing}</p>
+              <ul className="mt-2 list-inside list-disc space-y-1 text-xs leading-5 text-amber-900">{missingInputs.map((item) => <li key={item}>{item}</li>)}</ul>
             </div>
           )}
           <p className="text-[11px] text-slate-500">{copy.verify}</p>
         </section>
       )}
 
+      {type === "irrigation" && (
+        <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex items-start gap-3">
+            <span className="rounded-xl bg-emerald-50 p-2.5 text-emerald-700"><CalendarDays className="h-5 w-5" /></span>
+            <div>
+              <h2 className="font-bold text-slate-900">Plan irrigation work</h2>
+              <p className="mt-1 max-w-2xl text-sm text-slate-600">Add a dated irrigation task for {farm.name} in your farm calendar. Soil moisture and water-use totals are not available unless you connect or record those measurements.</p>
+            </div>
+          </div>
+          <Link href="/calendar" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100">
+            <CalendarDays className="h-4 w-4" /> Open calendar
+          </Link>
+        </section>
+      )}
+
       <section className="space-y-3">
-        <h2 className="flex items-center gap-2 text-lg font-bold text-white"><Sprout className="h-5 w-5 text-emerald-400" />{copy.registeredCrops}</h2>
+        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><Sprout className="h-5 w-5 text-emerald-700" />{copy.registeredCrops}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {crops.map((item) => {
             const stage = getCropLifecycleInfo(item);
-            return <button key={item.id} type="button" onClick={() => handleCropChange(item.id)} className={`min-h-[92px] rounded-2xl border p-4 text-left transition-colors ${item.id === crop.id ? "border-emerald-600 bg-emerald-950/20" : "border-slate-800 bg-slate-900 hover:border-slate-600"}`}>
-              <span className="block font-bold text-white">{item.name}{item.variety ? ` · ${item.variety}` : ""}</span>
-              <span className="mt-1 block text-xs text-slate-400">{stage.ageLabel} · {stage.stage} · {item.waterNeed} water need</span>
+            return <button key={item.id} type="button" onClick={() => handleCropChange(item.id)} className={`min-h-[92px] rounded-2xl border p-4 text-left transition-colors ${item.id === crop.id ? "border-emerald-500 bg-emerald-50" : "border-slate-200 bg-white hover:border-slate-400"}`}>
+              <span className="block font-bold text-slate-900">{item.name}{item.variety ? ` · ${item.variety}` : ""}</span>
+              <span className="mt-1 block text-xs text-slate-600">{stage.ageLabel} · {stage.stage} · {item.waterNeed} water need</span>
               <span className="mt-1 block text-xs text-slate-500">{item.farmName || farms.find((itemFarm) => itemFarm.id === item.farmId)?.name || "Farm not found"} · {item.area} acres</span>
             </button>;
           })}
@@ -389,5 +406,5 @@ export function AgronomyAdvisor({ type }: AgronomyAdvisorProps) {
 }
 
 function AdviceDetail({ title, text }: { title: string; text: string }) {
-  return <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3"><h3 className="text-xs font-bold text-slate-300">{title}</h3><p className="mt-1 text-sm leading-5 text-slate-100">{text}</p></div>;
+  return <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"><h3 className="text-xs font-bold text-slate-800">{title}</h3><p className="mt-1 text-sm leading-5 text-slate-700">{text}</p></div>;
 }

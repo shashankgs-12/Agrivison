@@ -84,7 +84,7 @@ export default function DiseaseHistoryPage() {
                 </span>
                 <button
                   onClick={() => deleteRecord(record.id)}
-                  className="text-xs text-slate-400 hover:text-rose-600 transition-colors"
+                  className="text-xs text-slate-600 hover:text-rose-600 transition-colors"
                 >
                   Delete
                 </button>

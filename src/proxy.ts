@@ -35,6 +35,14 @@ export default auth((req) => {
   }
 
   const { nextUrl } = req;
+  // Browsers can include sentence-ending punctuation when a local dashboard
+  // URL is copied from prose. Keep that common typo from becoming a 404.
+  if (nextUrl.pathname === "/dashboard.") {
+    const destination = nextUrl.clone();
+    destination.pathname = "/dashboard";
+    return NextResponse.redirect(destination, 308);
+  }
+
   const protectedRoots = [
     "/dashboard",
     "/farms",

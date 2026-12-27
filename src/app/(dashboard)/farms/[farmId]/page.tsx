@@ -62,7 +62,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
   }));
 
   if (farmsLoading) {
-    return <div role="status" className="mx-auto max-w-4xl py-12 text-center text-sm text-slate-400">Loading farm records…</div>;
+    return <div role="status" className="mx-auto max-w-4xl py-12 text-center text-sm text-slate-600">Loading farm records…</div>;
   }
 
   if (farmsError || cropsError) {
@@ -72,7 +72,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
   if (!farm) {
     return (
       <div className="space-y-6 animate-fade-in max-w-4xl mx-auto text-center py-12">
-        <MapPin className="h-12 w-12 text-slate-400 mx-auto" />
+        <MapPin className="h-12 w-12 text-slate-600 mx-auto" />
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">Farm Not Found</h2>
         <p className="text-xs text-slate-500">The farm requested does not exist or has been deleted.</p>
         <Link href="/farms">
@@ -209,31 +209,31 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
       {/* Metadata Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
         <div className="p-4 bg-white rounded-xl border border-slate-200/80 dark:bg-slate-900 dark:border-slate-800">
-          <span className="text-[10px] text-slate-400 uppercase font-bold">Total Area</span>
+          <span className="text-[10px] text-slate-600 uppercase font-bold">Total Area</span>
           <p className="text-base font-bold text-slate-900 mt-1 dark:text-white">{farm.area.toFixed(2)} Acres</p>
           {farm.areaHectares != null && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{farm.areaHectares.toFixed(2)} Hectares</p>}
         </div>
         <div className="p-4 bg-white rounded-xl border border-slate-200/80 dark:bg-slate-900 dark:border-slate-800">
-          <span className="text-[10px] text-slate-400 uppercase font-bold">Perimeter</span>
+          <span className="text-[10px] text-slate-600 uppercase font-bold">Perimeter</span>
           <p className="text-base font-bold text-slate-900 mt-1 dark:text-white">{farm.perimeterMeters != null ? `${farm.perimeterMeters.toFixed(1)} m` : "Not recorded"}</p>
         </div>
         <div className="p-4 bg-white rounded-xl border border-slate-200/80 dark:bg-slate-900 dark:border-slate-800">
-          <span className="text-[10px] text-slate-400 uppercase font-bold">Soil Type</span>
+          <span className="text-[10px] text-slate-600 uppercase font-bold">Soil Type</span>
           <p className="text-base font-bold text-slate-900 mt-1 dark:text-white">{farm.soilType || "Not recorded"}</p>
         </div>
         <div className="p-4 bg-white rounded-xl border border-slate-200/80 dark:bg-slate-900 dark:border-slate-800">
-          <span className="text-[10px] text-slate-400 uppercase font-bold">Water Source</span>
+          <span className="text-[10px] text-slate-600 uppercase font-bold">Water Source</span>
           <p className="text-base font-bold text-slate-900 mt-1 dark:text-white">{farm.waterSource || "Not recorded"}</p>
         </div>
         <div className="p-4 bg-white rounded-xl border border-slate-200/80 dark:bg-slate-900 dark:border-slate-800">
-          <span className="text-[10px] text-slate-400 uppercase font-bold">Registered Plants</span>
+          <span className="text-[10px] text-slate-600 uppercase font-bold">Registered Plants</span>
           <p className="text-base font-bold text-emerald-600 mt-1 dark:text-emerald-400">{farmCrops.length} Plant(s)</p>
         </div>
       </div>
 
       {farm.irrigationDetails && <div className="rounded-xl border border-slate-800 p-4">
         <h2 className="font-semibold">Irrigation information</h2>
-        <p className="mt-1 whitespace-pre-wrap text-sm text-slate-300">{farm.irrigationDetails}</p>
+        <p className="mt-1 whitespace-pre-wrap text-sm text-slate-900">{farm.irrigationDetails}</p>
       </div>}
 
       <FarmEdit farm={farm}/>
@@ -336,11 +336,11 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
 
                   <div className="grid grid-cols-2 gap-2 text-xs pt-1">
                     <div className="p-2 bg-white rounded-lg dark:bg-slate-900/60">
-                      <span className="text-slate-400 text-[10px] uppercase font-semibold">Allocated Area</span>
+                      <span className="text-slate-600 text-[10px] uppercase font-semibold">Allocated Area</span>
                       <p className="font-bold text-slate-800 mt-0.5 dark:text-slate-200">{crop.area} Acres</p>
                     </div>
                     <div className="p-2 bg-white rounded-lg dark:bg-slate-900/60">
-                      <span className="text-slate-400 text-[10px] uppercase font-semibold">Water Need</span>
+                      <span className="text-slate-600 text-[10px] uppercase font-semibold">Water Need</span>
                       <p className="font-bold text-slate-800 mt-0.5 dark:text-slate-200">{crop.waterNeed}</p>
                     </div>
                   </div>
@@ -354,7 +354,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
                     </Link>
                     <button
                       onClick={() => void deleteCrop(crop.id).catch((error) => setFormError(error instanceof Error ? error.message : "Crop could not be deleted."))}
-                      className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                      className="p-1 text-slate-600 hover:text-rose-600 transition-colors cursor-pointer"
                       title="Delete plant"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -383,7 +383,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
               </div>
               <button
                 onClick={() => setIsAddPlantModalOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                className="p-1.5 text-slate-600 hover:text-slate-600 dark:hover:text-white cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -405,7 +405,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
                     placeholder="e.g. Paddy, Wheat, Cotton"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
                 </div>
                 <div>
@@ -415,7 +415,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
                     placeholder="e.g. Sona Masuri, Hybrid"
                     value={formData.variety}
                     onChange={(e) => setFormData({ ...formData, variety: e.target.value })}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
                 </div>
               </div>
@@ -427,7 +427,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
                     required
                     value={formData.sowingDate}
                     onChange={(e) => setFormData({ ...formData, sowingDate: e.target.value })}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
               </div>
 
@@ -440,7 +440,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
                     value={formData.growthStage}
                     required
                     onChange={(e) => setFormData({ ...formData, growthStage: e.target.value as Crop["growthStage"] })}
-                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   >
                     <option value="">Select growth stage</option>
                     <option value="Seedling">Seedling</option>
@@ -460,7 +460,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
                     max={farm.area}
                     value={formData.area}
                     onChange={(e) => setFormData({ ...formData, area: Number(e.target.value) })}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
                 </div>
 
@@ -470,7 +470,7 @@ export default function FarmDetailsPage({ params }: { params: Promise<{ farmId: 
                     value={formData.waterNeed}
                     required
                     onChange={(e) => setFormData({ ...formData, waterNeed: e.target.value as Crop["waterNeed"] })}
-                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   >
                     <option value="">Select water need</option>
                     <option value="Low">Low</option>

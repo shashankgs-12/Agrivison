@@ -199,6 +199,7 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
   const [currentMode, setCurrentMode] = useState<MapMode>(initialMapMode);
   const [mapReady, setMapReady] = useState(false);
   const [mapLoading, setMapLoading] = useState(true);
+  const [useOpenStreetMapFallback, setUseOpenStreetMapFallback] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [retryVersion, setRetryVersion] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
@@ -411,18 +412,18 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
     setMapLoading(true);
 
     const key = process.env.NEXT_PUBLIC_MAPTILER_API_KEY;
-    if (!key) {
-      setMapError("Map service is not configured. Add NEXT_PUBLIC_MAPTILER_API_KEY to .env.local and restart the app.");
-      setMapLoading(false);
-      return;
-    }
+    const useFallback = useOpenStreetMapFallback || !key;
 
-    const layer = L.tileLayer(tileUrl(currentMode, key), {
+    const layer = L.tileLayer(useFallback
+      ? "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      : tileUrl(currentMode, key!), {
       tileSize: 256,
       minZoom: 0,
-      maxZoom: 20,
-      maxNativeZoom: 20,
-      attribution: MAPTILER_ATTRIBUTION,
+      maxZoom: useFallback ? 19 : 20,
+      maxNativeZoom: useFallback ? 19 : 20,
+      attribution: useFallback
+        ? '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
+        : MAPTILER_ATTRIBUTION,
       crossOrigin: true,
       updateWhenIdle: true,
       updateWhenZooming: false,
@@ -430,16 +431,25 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
     });
     layer.once("load", () => {
       setMapLoading(false);
-      setMapError(null);
+      setMapError(useFallback && key
+        ? "Satellite tiles are unavailable; showing the OpenStreetMap street layer. Check the MapTiler key and allowed domain."
+        : null);
     });
+    let tileErrors = 0;
     layer.on("tileerror", () => {
-      setMapLoading(false);
-      setMapError("MapTiler could not load map tiles. Check the key, allowed domains, usage limit, and internet connection.");
+      tileErrors += 1;
+      if (useFallback || tileErrors >= 3) {
+        setMapLoading(false);
+        setMapError(useFallback
+          ? "Map tiles could not be loaded. Check your internet connection and retry."
+          : "Satellite tiles are unavailable; switching to the OpenStreetMap street layer. Check the MapTiler key and allowed domain.");
+        if (!useFallback) setUseOpenStreetMapFallback(true);
+      }
     });
     layer.addTo(map);
     tileLayerRef.current = layer;
     return () => { layer.remove(); };
-  }, [currentMode, mapReady, retryVersion]);
+  }, [currentMode, mapReady, retryVersion, useOpenStreetMapFallback]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -671,7 +681,7 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
   };
 
   return (
-    <div className={`relative isolate w-full ${height} min-h-[340px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm dark:border-slate-800 ${className}`}>
+    <div className={`relative isolate w-full ${height} min-h-[340px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-sm dark:border-slate-800 ${className}`}>
       <div ref={containerRef} className="z-0 h-full min-h-[340px] w-full" />
 
       {showNavigationControls && <div className={`absolute left-3 top-3 z-[1001] ${showControls ? "w-[min(22rem,calc(100%-18rem))] max-[639px]:w-[min(22rem,calc(100%-1.5rem))]" : "w-[min(22rem,calc(100%-1.5rem))]"}`}>
@@ -681,21 +691,21 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
           {searchQuery && <button type="button" onClick={clearSearch} aria-label="Clear map search" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X className="h-3.5 w-3.5" /></button>}
           <button type="submit" disabled={searching} aria-label="Search map" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white disabled:opacity-60">{searching ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}</button>
         </form>
-        {searching && searchQuery.trim().length >= 3 && searchResults.length === 0 && <p role="status" className="mt-1 rounded-lg bg-slate-950/90 px-3 py-2 text-xs text-slate-200">Searching nearby villages, towns, and cities…</p>}
+        {searching && searchQuery.trim().length >= 3 && searchResults.length === 0 && <p role="status" className="mt-1 rounded-lg bg-slate-50/90 px-3 py-2 text-xs text-slate-900">Searching nearby villages, towns, and cities…</p>}
         {(searchError || searchResults.length > 0) && <div id="map-place-suggestions" role="listbox" aria-label="Place suggestions" className="liquid-glass-panel mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-xl dark:border-slate-700 dark:bg-slate-900/95" onClick={(event) => event.stopPropagation()}>
           {searchError && <p role="status" className="px-3 py-2 text-xs text-rose-600 dark:text-rose-300">{searchError}</p>}
           {searchResults.map((result) => <button key={`${result.lat}-${result.lng}-${result.label}`} role="option" aria-selected="false" type="button" onClick={() => selectSearchResult(result)} className="block min-h-11 w-full border-b border-slate-100 px-3 py-2 text-left text-xs text-slate-700 last:border-0 hover:bg-emerald-50 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800"><MapPin className="mr-1 inline h-3 w-3 text-emerald-600" />{result.label}</button>)}
         </div>}
-        {locationError && <p role="status" className="mt-1 rounded-lg bg-rose-950/90 px-3 py-2 text-xs text-rose-200">{locationError}</p>}
+      {locationError && <p role="status" className="mt-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">{locationError}</p>}
       </div>}
 
-      {showLocationBadge && !searchError && !locationError && searchResults.length === 0 && <div title={detectedLocation?.accuracy ? "Accuracy is estimated by your device. Enable Precise location and move outdoors for a stronger GPS fix." : "Showing the selected map center. Refresh location to request a fresh GPS fix."} className={`liquid-glass-panel absolute ${showNavigationControls ? "top-[4.5rem]" : "top-3"} left-3 z-[1000] flex min-h-8 max-w-[min(22rem,calc(100%-1.5rem))] items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs text-white shadow-md`}>
-        <div className="flex items-center gap-1.5 font-bold text-emerald-400"><span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" /><span>{detectedLocation ? "Location found" : "Map ready"}</span></div>
-        {detectedLocation?.accuracy ? <><span className="text-slate-600">•</span><span className="text-[11px] font-medium text-slate-300">Reported ±{detectedLocation.accuracy.toFixed(1)}m</span></> : <><span className="text-slate-600">•</span><span className="font-mono text-[11px] text-slate-300">{center.lat.toFixed(4)}, {center.lng.toFixed(4)}</span></>}
+      {showLocationBadge && !searchError && !locationError && searchResults.length === 0 && <div title={detectedLocation?.accuracy ? "Accuracy is estimated by your device. Enable Precise location and move outdoors for a stronger GPS fix." : "Showing the selected map center. Refresh location to request a fresh GPS fix."} className={`liquid-glass-panel absolute ${showNavigationControls ? "top-[4.5rem]" : "top-3"} left-3 z-[1000] flex min-h-8 max-w-[min(22rem,calc(100%-1.5rem))] items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 py-1.5 text-xs text-slate-800 shadow-sm`}>
+        <div className="flex items-center gap-1.5 font-bold text-emerald-800"><span className="inline-flex h-2 w-2 rounded-full bg-emerald-600" /><span>{detectedLocation ? "Location found" : "Map ready"}</span></div>
+        {detectedLocation?.accuracy ? <><span className="text-slate-600">•</span><span className="text-[11px] font-medium text-slate-900">Reported ±{detectedLocation.accuracy.toFixed(1)}m</span></> : <><span className="text-slate-600">•</span><span className="font-mono text-[11px] text-slate-900">{center.lat.toFixed(4)}, {center.lng.toFixed(4)}</span></>}
       </div>}
 
-      {(mapLoading || mapError) && <div role="status" className={`absolute bottom-3 left-14 z-[1000] max-w-[min(30rem,calc(100%-8rem))] rounded-lg border px-3 py-2 text-xs font-semibold shadow-lg ${mapError ? "border-rose-500/50 bg-slate-950/95 text-rose-100" : "pointer-events-none flex items-center gap-2 border-slate-700/80 bg-slate-950/85 text-white"}`}>
-        {mapError ? <><p>{mapError}</p><button type="button" onClick={() => setRetryVersion((value) => value + 1)} className="mt-2 rounded-md border border-slate-600 px-2 py-1 text-white">Retry map</button></> : <><LoaderCircle className="h-4 w-4 animate-spin text-emerald-400" /> Loading map…</>}
+      {(mapLoading || mapError) && <div role="status" className={`absolute bottom-3 left-14 z-[1000] max-w-[min(30rem,calc(100%-8rem))] rounded-lg border px-3 py-2 text-xs font-semibold shadow-sm ${mapError ? "border-amber-200 bg-white/95 text-amber-900" : "pointer-events-none flex items-center gap-2 border-slate-200 bg-white/95 text-slate-800"}`}>
+        {mapError ? <><p>{mapError}</p><button type="button" onClick={() => { setMapError(null); setUseOpenStreetMapFallback(false); setRetryVersion((value) => value + 1); }} className="mt-2 rounded-md border border-slate-300 px-2 py-1 text-slate-800">Retry map</button></> : <><LoaderCircle className="h-4 w-4 animate-spin text-emerald-700" /> Loading map…</>}
       </div>}
 
       {showControls && <div className="liquid-glass-panel absolute right-3 top-3 z-[1000] flex items-center gap-1 rounded-xl border border-slate-200 bg-white/85 p-1 text-xs font-bold dark:border-slate-800 dark:bg-slate-900/85 max-[639px]:top-[7.5rem]">
@@ -703,7 +713,7 @@ export const GISMapEngine: React.FC<GISMapEngineProps> = React.memo(({
         <button type="button" title="Street map with roads and place names" aria-pressed={currentMode === "street"} onClick={() => setCurrentMode("street")} className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2.5 py-1 transition-all ${currentMode === "street" ? "bg-emerald-600 text-white shadow-sm" : "text-slate-600 dark:text-slate-400"}`}><MapIcon className="h-3.5 w-3.5" /><span className="hidden sm:inline">Street</span></button>
       </div>}
 
-      {showNavigationControls && <div className="absolute bottom-8 right-3 z-[1000]"><button type="button" onClick={(event) => { event.stopPropagation(); refreshLiveLocation(); }} disabled={locating} aria-label="Refresh live location" title="Refresh live location" className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 text-xs font-bold text-slate-800 shadow-lg transition-colors hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70 dark:border-slate-700 dark:bg-slate-900/95 dark:text-white dark:hover:bg-slate-800">{locating ? <LoaderCircle className="h-4 w-4 animate-spin text-emerald-600" /> : <Locate className="h-4 w-4 text-emerald-600" />}<span>{locating ? "Finding GPS…" : "Refresh location"}</span></button></div>}
+      {showNavigationControls && <div className="absolute bottom-8 right-3 z-[1000]"><button type="button" onClick={(event) => { event.stopPropagation(); refreshLiveLocation(); }} disabled={locating} aria-label="Refresh live location" title="Refresh live location" className="flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 text-xs font-bold text-slate-800 shadow-lg transition-colors hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-900 dark:hover:bg-slate-800">{locating ? <LoaderCircle className="h-4 w-4 animate-spin text-emerald-600" /> : <Locate className="h-4 w-4 text-emerald-600" />}<span>{locating ? "Finding GPS…" : "Refresh location"}</span></button></div>}
     </div>
   );
 });

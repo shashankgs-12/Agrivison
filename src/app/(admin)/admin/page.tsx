@@ -72,7 +72,7 @@ export default function AdminDashboardPage() {
                 <span className="text-xs text-slate-500 font-medium dark:text-slate-400">
                   {stat.label}
                 </span>
-                <Icon className="h-5 w-5 text-slate-400" />
+                <Icon className="h-5 w-5 text-slate-600" />
               </div>
               <p className="text-2xl font-bold text-slate-900 dark:text-white">
                 {stat.value}

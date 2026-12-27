@@ -67,7 +67,7 @@ export default function WeatherPage() {
       </div>
 
       <WeatherLocationSearch />
-      {locationNotice && <p role="status" className="text-sm text-amber-200">{locationNotice}</p>}
+      {locationNotice && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{locationNotice}</p>}
       {error && !(offlineMode && weather) && (
         <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl text-xs font-semibold dark:bg-amber-950/30 dark:border-amber-900 dark:text-amber-300">
           ⚠️ {error}
@@ -179,12 +179,12 @@ export default function WeatherPage() {
           {dailyForecast.map((day, i) => (
             <div
               key={i}
-              className="min-w-0 rounded-2xl border border-emerald-900/50 bg-slate-900 p-4 text-center shadow-sm transition-colors hover:border-emerald-700 motion-reduce:transition-none space-y-1"
+              className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm transition-colors hover:border-emerald-700 motion-reduce:transition-none space-y-1"
             >
               <p className="text-xs font-bold text-slate-700 dark:text-slate-300">{day.dayName}</p>
-              <p className="text-[11px] text-slate-400">{day.date}</p>
+              <p className="text-[11px] text-slate-600">{day.date}</p>
               <WeatherIcon condition={day.condition} className="h-7 w-7 text-emerald-400 mx-auto my-1" />
-              <p className="text-xs text-slate-300">{day.condition}</p>
+              <p className="text-xs text-slate-900">{day.condition}</p>
               <p className="text-xs font-black text-slate-900 dark:text-white">
                 {day.maxTemp}° / {day.minTemp}°
               </p>
@@ -196,11 +196,11 @@ export default function WeatherPage() {
       {Boolean(weather?.hourly.length) && <section className="space-y-3">
         <h2 className="text-lg font-bold">Hourly forecast</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-          {weather?.hourly.map((hour, index) => <article key={index} className="rounded-xl border border-emerald-900/50 bg-slate-900 p-3">
-            <p className="text-xs text-slate-400">{hour.time}</p>
+          {weather?.hourly.map((hour, index) => <article key={index} className="rounded-xl border border-slate-200 bg-white p-3">
+            <p className="text-xs text-slate-600">{hour.time}</p>
             <WeatherIcon condition={hour.condition} className="my-2 h-5 w-5 text-emerald-400" />
             <p className="font-semibold">{hour.temp}°C</p>
-            <p className="text-xs text-slate-300">{hour.condition} · {hour.rainProb}% rain</p>
+            <p className="text-xs text-slate-900">{hour.condition} · {hour.rainProb}% rain</p>
           </article>)}
         </div>
       </section>}

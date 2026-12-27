@@ -19,19 +19,19 @@ export default function AdminAnalyticsPage() {
         <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm dark:bg-slate-900 dark:border-slate-800">
           <p className="text-xs text-slate-500">Most Diagnosed Disease</p>
           <p className="text-xl font-bold text-slate-900 mt-1 dark:text-white">Yellow Rust (42%)</p>
-          <p className="text-[10px] text-slate-400 mt-1">Followed by Blast (28%) & Downy Mildew (15%)</p>
+          <p className="text-[10px] text-slate-600 mt-1">Followed by Blast (28%) & Downy Mildew (15%)</p>
         </div>
 
         <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm dark:bg-slate-900 dark:border-slate-800">
           <p className="text-xs text-slate-500">Top Selected Language</p>
           <p className="text-xl font-bold text-slate-900 mt-1 dark:text-white">Kannada (ಕನ್ನಡ) 54%</p>
-          <p className="text-[10px] text-slate-400 mt-1">Followed by Hindi (22%) & English (14%)</p>
+          <p className="text-[10px] text-slate-600 mt-1">Followed by Hindi (22%) & English (14%)</p>
         </div>
 
         <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm dark:bg-slate-900 dark:border-slate-800">
           <p className="text-xs text-slate-500">Avg AI Response Time</p>
           <p className="text-xl font-bold text-emerald-600 mt-1">1.2 seconds</p>
-          <p className="text-[10px] text-slate-400 mt-1">Gemini 2.5 Flash API inference</p>
+          <p className="text-[10px] text-slate-600 mt-1">Gemini 2.5 Flash API inference</p>
         </div>
       </div>
     </div>

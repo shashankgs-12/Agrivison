@@ -18,9 +18,9 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-900">
+    <div className="min-h-dvh bg-background">
       {/* Admin layout navigation shell */}
-      <main className="p-6">{children}</main>
+      <main className="p-4 sm:p-6 lg:p-8">{children}</main>
     </div>
   );
 }

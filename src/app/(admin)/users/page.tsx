@@ -35,11 +35,11 @@ export default function AdminUsersPage() {
       <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-800">
         <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-3 dark:border-slate-800">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
             <input
               type="text"
               placeholder="Search users by name or email..."
-              className="w-full h-9 pl-9 pr-4 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+              className="w-full h-9 pl-9 pr-4 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
             />
           </div>
         </div>
@@ -59,7 +59,7 @@ export default function AdminUsersPage() {
               <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                 <td className="p-3">
                   <p className="font-bold text-slate-900 dark:text-white">{u.name}</p>
-                  <p className="text-[10px] text-slate-400">{u.email}</p>
+                  <p className="text-[10px] text-slate-600">{u.email}</p>
                 </td>
                 <td className="p-3">
                   <Badge variant={u.role === "admin" ? "amber" : "emerald"}>
@@ -71,7 +71,7 @@ export default function AdminUsersPage() {
                   <span className="text-emerald-600 font-bold">● {u.status}</span>
                 </td>
                 <td className="p-3 text-right">
-                  <button className="p-1 rounded text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <button className="p-1 rounded text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <MoreVertical className="h-4 w-4" />
                   </button>
                 </td>

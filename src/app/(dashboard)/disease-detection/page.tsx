@@ -315,7 +315,7 @@ export default function DiseaseDetectionPage() {
             value={selectedLinkedCropId}
             onChange={(event) => setLinkedCropId(event.target.value)}
             disabled={analyzing}
-            className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white sm:max-w-md"
+            className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-900 sm:max-w-md"
           >
             <option value="">Do not link to a crop</option>
             {crops.map((crop) => <option key={crop.id} value={crop.id}>{crop.name}{crop.variety ? ` · ${crop.variety}` : ""} — {crop.farmName}</option>)}
@@ -333,7 +333,7 @@ export default function DiseaseDetectionPage() {
         <select
           value={currentLang}
           onChange={(e) => setPreference("diseaseInfo", e.target.value)}
-          className="h-8 px-2.5 text-xs font-bold bg-white text-rose-900 border border-rose-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-rose-500 dark:bg-slate-900 dark:text-white dark:border-slate-700"
+          className="h-8 px-2.5 text-xs font-bold bg-white text-rose-900 border border-rose-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-rose-500 dark:bg-slate-900 dark:text-slate-900 dark:border-slate-700"
         >
           {SUPPORTED_LANGUAGES.map((l) => (
             <option key={l.code} value={l.code}>
@@ -491,7 +491,7 @@ export default function DiseaseDetectionPage() {
           <div className="p-6 space-y-6">
             {/* Symptoms */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center gap-1.5">
                 <AlertTriangle className="h-4 w-4 text-amber-500" />
                 Identified Symptoms
               </h4>
@@ -543,7 +543,7 @@ export default function DiseaseDetectionPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
                 {result.medicineRecommendation && (
                   <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 dark:bg-slate-800 dark:border-slate-700">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
+                    <span className="text-[10px] uppercase font-bold text-slate-600 flex items-center gap-1">
                       <Pill className="h-3.5 w-3.5 text-purple-500" /> Recommended Spray/Medicine
                     </span>
                     <p className="text-xs font-bold text-slate-800 mt-1 dark:text-slate-200">
@@ -554,7 +554,7 @@ export default function DiseaseDetectionPage() {
 
                 {result.prevention && (
                   <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 dark:bg-slate-800 dark:border-slate-700">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
+                    <span className="text-[10px] uppercase font-bold text-slate-600 flex items-center gap-1">
                       <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> Long-Term Prevention
                     </span>
                     <p className="text-xs font-bold text-slate-800 mt-1 dark:text-slate-200">

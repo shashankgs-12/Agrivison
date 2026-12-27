@@ -12,7 +12,7 @@ import { useWeatherStore } from "@/stores/weather-store";
 const GISMapEngine = dynamic(() => import("./gis-map-engine"), {
   ssr: false,
   loading: () => (
-    <div className="h-[420px] sm:h-[460px] w-full bg-slate-900 rounded-2xl flex items-center justify-center text-slate-400 text-xs font-bold animate-pulse">
+    <div className="h-[420px] sm:h-[460px] w-full bg-white rounded-2xl flex items-center justify-center text-slate-600 text-xs font-bold animate-pulse">
       Loading GIS Map Engine...
     </div>
   ),

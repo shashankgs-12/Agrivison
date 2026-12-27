@@ -19,7 +19,7 @@ function MapLoadingState() {
   const { language } = useLanguage();
   const copy = getDashboardText(language);
   return (
-    <div className="h-[22rem] sm:h-[26rem] xl:h-[30rem] w-full bg-slate-900 rounded-2xl flex items-center justify-center text-slate-400 text-xs font-bold animate-pulse">
+    <div className="h-[22rem] sm:h-[26rem] xl:h-[30rem] w-full bg-white rounded-2xl flex items-center justify-center text-slate-600 text-xs font-bold animate-pulse">
       {copy.mapLoading}
     </div>
   );

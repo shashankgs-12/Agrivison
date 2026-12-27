@@ -221,25 +221,25 @@ export default function PlantIdentificationPage() {
 
       {showHelp && (
         <div
-          className="fixed inset-0 z-[1200] flex items-end justify-center bg-slate-950/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 z-[1200] flex items-end justify-center bg-slate-50/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onMouseDown={(event) => { if (event.target === event.currentTarget) setShowHelp(false); }}
         >
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby="plant-id-help-title"
-            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-2xl border border-slate-700 bg-slate-950 p-5 text-white shadow-2xl sm:rounded-2xl sm:p-6"
+            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-2xl border border-slate-700 bg-slate-50 p-5 text-slate-900 shadow-2xl sm:rounded-2xl sm:p-6"
           >
-            <div className="sticky top-0 -mx-5 -mt-5 mb-4 flex items-center justify-between border-b border-slate-800 bg-slate-950/95 px-5 py-4 backdrop-blur sm:-mx-6 sm:-mt-6 sm:px-6">
+            <div className="sticky top-0 -mx-5 -mt-5 mb-4 flex items-center justify-between border-b border-slate-800 bg-slate-50/95 px-5 py-4 backdrop-blur sm:-mx-6 sm:-mt-6 sm:px-6">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">Farmer’s quick guide</p>
                 <h2 id="plant-id-help-title" className="mt-1 text-lg font-bold">Plant ID and crop options</h2>
               </div>
-              <button type="button" onClick={() => setShowHelp(false)} aria-label="Close help" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-300 hover:bg-slate-800">
+              <button type="button" onClick={() => setShowHelp(false)} aria-label="Close help" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-900 hover:bg-slate-800">
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="mb-5 text-sm leading-6 text-slate-300">Use these fields to identify a plant and keep its farm record useful throughout the growing season.</p>
+            <p className="mb-5 text-sm leading-6 text-slate-900">Use these fields to identify a plant and keep its farm record useful throughout the growing season.</p>
             <div className="grid gap-5 md:grid-cols-2">
               <div className="space-y-3">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-emerald-300"><Sprout className="h-4 w-4" /> Plant identification</h3>
@@ -252,9 +252,9 @@ export default function PlantIdentificationPage() {
                   ["Visible characteristics", "What the photo appears to show, such as leaf shape, stem, flower, or color."],
                   ["Care, soil, water, sunlight, diseases", "General plant guidance from the analysis. Match it to your local season and soil; the AI may not know your exact field conditions."],
                 ].map(([title, description]) => (
-                  <div key={title} className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+                  <div key={title} className="rounded-xl border border-slate-800 bg-white/80 p-3">
                     <h4 className="text-xs font-bold text-white">{title}</h4>
-                    <p className="mt-1 text-xs leading-5 text-slate-300">{description}</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-900">{description}</p>
                   </div>
                 ))}
               </div>
@@ -270,9 +270,9 @@ export default function PlantIdentificationPage() {
                   ["Area and water need", "Enter the portion of the farm planted with this crop and its general water demand. This is not a soil-moisture measurement."],
                   ["Care reminder intervals", "Choose how often to review irrigation, nutrients, disease, soil, pruning, and harvest. A reminder means ‘check’; it does not mean automatically apply anything."],
                 ].map(([title, description]) => (
-                  <div key={title} className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+                  <div key={title} className="rounded-xl border border-slate-800 bg-white/80 p-3">
                     <h4 className="text-xs font-bold text-white">{title}</h4>
-                    <p className="mt-1 text-xs leading-5 text-slate-300">{description}</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-900">{description}</p>
                   </div>
                 ))}
                 <Link href="/crops" onClick={() => setShowHelp(false)} className="inline-flex min-h-10 items-center rounded-lg px-1 text-sm font-bold text-emerald-300 hover:text-emerald-200">Open Crop Management →</Link>
@@ -291,7 +291,7 @@ export default function PlantIdentificationPage() {
         <select
           value={currentLang}
           onChange={(e) => setPreference("plantInfo", e.target.value)}
-          className="h-8 px-2.5 text-xs font-bold bg-white text-emerald-900 border border-emerald-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:bg-slate-900 dark:text-white dark:border-slate-700 cursor-pointer"
+          className="h-8 px-2.5 text-xs font-bold bg-white text-emerald-900 border border-emerald-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:bg-slate-900 dark:text-slate-900 dark:border-slate-700 cursor-pointer"
         >
           {SUPPORTED_LANGUAGES.map((l) => (
             <option key={l.code} value={l.code}>
@@ -477,7 +477,7 @@ export default function PlantIdentificationPage() {
             {/* Grid Attributes (All 10 required fields) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 dark:bg-slate-800 dark:border-slate-700">
-                <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
+                <span className="text-[10px] uppercase font-bold text-slate-600 flex items-center gap-1">
                   <Sprout className="h-3.5 w-3.5 text-emerald-500" /> Visible Characteristics
                 </span>
                 <p className="text-xs font-semibold text-slate-800 mt-1 dark:text-slate-200">
@@ -486,7 +486,7 @@ export default function PlantIdentificationPage() {
               </div>
 
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 dark:bg-slate-800 dark:border-slate-700">
-                <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
+                <span className="text-[10px] uppercase font-bold text-slate-600 flex items-center gap-1">
                   <Droplets className="h-3.5 w-3.5 text-blue-500" /> Water Requirement
                 </span>
                 <p className="text-xs font-semibold text-slate-800 mt-1 dark:text-slate-200">
@@ -495,7 +495,7 @@ export default function PlantIdentificationPage() {
               </div>
 
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 dark:bg-slate-800 dark:border-slate-700">
-                <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
+                <span className="text-[10px] uppercase font-bold text-slate-600 flex items-center gap-1">
                   <Sun className="h-3.5 w-3.5 text-amber-500" /> Sunlight Requirements
                 </span>
                 <p className="text-xs font-semibold text-slate-800 mt-1 dark:text-slate-200">
@@ -504,7 +504,7 @@ export default function PlantIdentificationPage() {
               </div>
 
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 dark:bg-slate-800 dark:border-slate-700">
-                <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
+                <span className="text-[10px] uppercase font-bold text-slate-600 flex items-center gap-1">
                   <BookOpen className="h-3.5 w-3.5 text-green-600" /> Suitable Soil
                 </span>
                 <p className="text-xs font-semibold text-slate-800 mt-1 dark:text-slate-200">
@@ -513,7 +513,7 @@ export default function PlantIdentificationPage() {
               </div>
 
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 dark:bg-slate-800 dark:border-slate-700">
-                <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
+                <span className="text-[10px] uppercase font-bold text-slate-600 flex items-center gap-1">
                   <ShieldAlert className="h-3.5 w-3.5 text-rose-500" /> Common Diseases
                 </span>
                 <p className="text-xs font-semibold text-slate-800 mt-1 dark:text-slate-200">
@@ -522,7 +522,7 @@ export default function PlantIdentificationPage() {
               </div>
 
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 dark:bg-slate-800 dark:border-slate-700">
-                <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
+                <span className="text-[10px] uppercase font-bold text-slate-600 flex items-center gap-1">
                   <Scissors className="h-3.5 w-3.5 text-emerald-500" /> Family & Category
                 </span>
                 <p className="text-xs font-semibold text-slate-800 mt-1 dark:text-slate-200">

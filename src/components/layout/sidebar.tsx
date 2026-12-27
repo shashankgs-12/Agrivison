@@ -63,13 +63,13 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 h-dvh bg-white border-r border-zinc-200 transition-all duration-300 ease-in-out flex flex-col justify-between dark:bg-[var(--bg-chrome)] dark:border-zinc-800 hidden md:flex",
+        "fixed left-0 top-0 z-40 flex h-dvh flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-chrome)] transition-[width,background-color,border-color] duration-200 ease-out dark:border-zinc-800 hidden md:flex",
         sidebarOpen ? "w-64" : "w-20"
       )}
     >
       {/* Brand Header */}
       <div>
-        <div className="h-16 flex items-center justify-between px-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div className="flex h-16 items-center justify-between border-b border-[var(--border-subtle)] px-3.5 dark:border-zinc-800">
           <Link href="/dashboard" className="flex items-center gap-3 overflow-hidden">
             <Image
               src="/agrivision-logo.png"
@@ -91,9 +91,12 @@ export function Sidebar() {
             )}
           </Link>
           <button
+            type="button"
             onClick={toggleSidebar}
-            className="h-7 w-7 rounded-lg text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 flex items-center justify-center transition-colors dark:hover:bg-zinc-900 dark:hover:text-zinc-300 cursor-pointer"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-zinc-600 transition-colors hover:bg-emerald-50 hover:text-emerald-800 dark:hover:bg-zinc-900 dark:hover:text-zinc-300 cursor-pointer"
             title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+            aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+            aria-expanded={sidebarOpen}
           >
             <ChevronLeft
               className={cn(
@@ -105,7 +108,7 @@ export function Sidebar() {
         </div>
 
         {/* Navigation Items */}
-        <nav className="p-3 space-y-1 overflow-y-auto max-h-[calc(100dvh-5rem)] scrollbar-thin">
+        <nav aria-label="Main navigation" className="max-h-[calc(100dvh-5rem)] space-y-1 overflow-y-auto p-3 scrollbar-thin">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive =
@@ -116,8 +119,11 @@ export function Sidebar() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                aria-label={sidebarOpen ? undefined : item.name}
+                title={sidebarOpen ? undefined : item.name}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all group relative",
+                  "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-[background-color,color,box-shadow] duration-200",
                   isActive
                     ? "bg-emerald-50 text-emerald-700 font-bold dark:bg-emerald-500/15 dark:text-emerald-300"
                     : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white"

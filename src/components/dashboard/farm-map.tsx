@@ -13,7 +13,7 @@ import { isDemoUserId } from "@/lib/demo/demo-data";
 const GISMapEngine = dynamic(() => import("@/components/maps/gis-map-engine"), {
   ssr: false,
   loading: () => (
-    <div className="h-[350px] w-full bg-slate-900 rounded-2xl flex items-center justify-center text-slate-400 text-xs font-bold animate-pulse">
+    <div className="h-[350px] w-full bg-white rounded-2xl flex items-center justify-center text-slate-600 text-xs font-bold animate-pulse">
       Loading GIS Map Engine...
     </div>
   ),

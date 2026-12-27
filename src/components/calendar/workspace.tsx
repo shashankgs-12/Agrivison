@@ -108,28 +108,28 @@ export function CalendarWorkspace() {
   };
   const statCards=[
     ["Upcoming Tasks",query.data?.stats.upcoming,CalendarDays,"text-sky-300","Upcoming"],
-    ["Completed Tasks",query.data?.stats.completed,CheckCircle2,"text-emerald-300","Completed"],
-    ["Overdue Tasks",query.data?.stats.overdue,AlertTriangle,"text-amber-300","Overdue"],
-    ["Total Farm Activities",query.data?.stats.total,Tractor,"text-emerald-300","All"],
+    ["Completed Tasks",query.data?.stats.completed,CheckCircle2,"text-emerald-700","Completed"],
+    ["Overdue Tasks",query.data?.stats.overdue,AlertTriangle,"text-amber-800","Overdue"],
+    ["Total Farm Activities",query.data?.stats.total,Tractor,"text-emerald-700","All"],
   ] as const;
   const showFilter=(f:Filter)=>{setFilter(f);setPage(1);setView("List");setAnchor(today);};
   const eventChip=(e:TaskEvent,compact=false)=><button key={e.id+e.date} type="button" onClick={ev=>{ev.stopPropagation();setDetail(e);}}
     className={"flex w-full min-w-0 items-center gap-1.5 rounded-lg text-left transition hover:brightness-125 "+(compact?"px-1.5 py-1 text-[11px]":"px-3 py-2 text-sm")}
-    style={{backgroundColor:taskColor(e.category,e.color)+"26",color:"#f1f5f2",borderLeft:"3px solid "+taskColor(e.category,e.color)}}>
+    style={{backgroundColor:taskColor(e.category,e.color)+"26",color:"#203328",borderLeft:"3px solid "+taskColor(e.category,e.color)}}>
     <span style={{color:taskColor(e.category,e.color)}}><CategoryIcon category={e.category} size={compact?12:18}/></span>
-    <span className="min-w-0 flex-1 truncate">{e.title}</span>{!compact&&<span className="text-xs text-zinc-300">{e.startTime}</span>}
+    <span className="min-w-0 flex-1 truncate">{e.title}</span>{!compact&&<span className="text-xs text-slate-900">{e.startTime}</span>}
   </button>;
   const sideEvents=forDate(selectedDate);
-  return <div className="mx-auto max-w-[1600px] space-y-5 text-zinc-100">
+  return <div className="mx-auto max-w-[1600px] space-y-5 text-slate-900">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-3"><span className="rounded-2xl bg-emerald-900/50 p-3 text-emerald-300"><CalendarDays size={26}/></span>
-        <div><h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Farm Activity Calendar</h1><p className="text-sm text-zinc-400">Plan and manage your farm activities</p></div></div>
+      <div className="flex items-center gap-3"><span className="rounded-2xl bg-emerald-50 p-3 text-emerald-700"><CalendarDays size={26}/></span>
+        <div><h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Farm Activity Calendar</h1><p className="text-sm text-slate-600">Plan and manage your farm activities</p></div></div>
       <button className={primaryClass} onClick={()=>add()}><Plus size={18}/> Add Task</button>
     </header>
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {statCards.map(([name,value,Icon,color,f])=><button key={name} onClick={()=>showFilter(f)} className={surface+" flex items-center gap-3 p-3 text-left transition hover:border-emerald-600 sm:p-4"}>
-        <span className={"rounded-xl bg-emerald-900/40 p-2.5 "+color}><Icon size={23}/></span>
-        <span className="min-w-0 flex-1"><strong className="block text-2xl leading-tight">{value??"–"}</strong><span className="text-xs text-zinc-300">{name}</span></span><ChevronRight size={16} className="hidden text-zinc-500 sm:block"/>
+        <span className={"rounded-xl bg-emerald-50 p-2.5 "+color}><Icon size={23}/></span>
+        <span className="min-w-0 flex-1"><strong className="block text-2xl leading-tight">{value??"–"}</strong><span className="text-xs text-slate-900">{name}</span></span><ChevronRight size={16} className="hidden text-slate-500 sm:block"/>
       </button>)}
     </div>
     <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_17rem] 2xl:grid-cols-[minmax(0,1fr)_19rem]">
@@ -146,22 +146,22 @@ export function CalendarWorkspace() {
             {(["Month","Week","Day","List","Board"] as View[]).map(v=><button key={v} aria-pressed={view===v} className={(view===v?primaryClass:secondaryClass)+" px-2 sm:px-3"} onClick={()=>changeView(v)}>{v==="List"?<List size={15}/>:v==="Board"?<Columns3 size={15}/>:null}{v}</button>)}
           </div>
         </div>
-        {(query.error||error)&&<p role="alert" className="mb-3 rounded-lg bg-rose-950/50 p-3 text-sm text-rose-200">{error||query.error?.message} <button className="underline" onClick={()=>{setError("");void query.refetch();}}>Retry</button></p>}
+        {(query.error||error)&&<p role="alert" className="mb-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{error||query.error?.message} <button className="underline" onClick={()=>{setError("");void query.refetch();}}>Retry</button></p>}
         {query.isPending?<div role="status" className="grid grid-cols-7 gap-1">{Array.from({length:35},(_,i)=><div key={i} className="h-16 animate-pulse rounded-lg bg-emerald-900/30 motion-reduce:animate-none sm:h-24"/>)}</div>:
         view==="Month"?<>
-          <div className="grid grid-cols-7 gap-1 text-center text-xs text-zinc-400">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=><span key={d} className="py-2">{d}</span>)}</div>
+          <div className="grid grid-cols-7 gap-1 text-center text-xs text-slate-600">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=><span key={d} className="py-2">{d}</span>)}</div>
           <div className="grid grid-cols-7 gap-1">
-            {dates.map(d=>{const entries=forDate(d);return <div key={d} className={"min-h-12 min-w-0 rounded-lg border p-1 sm:min-h-24 "+(d===selectedDate?"border-emerald-400 bg-emerald-950/50":"border-emerald-900/50 bg-[#1b2c23]")}>
+            {dates.map(d=>{const entries=forDate(d);return <div key={d} className={"min-h-12 min-w-0 rounded-lg border p-1 sm:min-h-24 "+(d===selectedDate?"border-emerald-400 bg-emerald-50":"border-slate-200 bg-slate-50")}>
               <button type="button" aria-label={displayDate(d)+", "+entries.length+" activities"} aria-pressed={d===selectedDate}
-                onClick={()=>{setSelectedDate(d);setPanelOpen(true);}} className={"flex min-h-8 w-full items-center rounded-md px-1 text-left text-xs font-semibold sm:text-sm "+(d===today?"text-emerald-300":d.slice(0,7)!==anchor.slice(0,7)?"text-zinc-500":"text-zinc-100")}>{Number(d.slice(-2))}{d===today&&<span className="ml-1 h-1.5 w-1.5 rounded-full bg-emerald-400"/>}</button>
-              <div className="hidden space-y-1 sm:block">{entries.slice(0,2).map(e=>eventChip(e,true))}{entries.length>2&&<button className="text-xs text-emerald-300" onClick={()=>{setSelectedDate(d);setPanelOpen(true);}}>+{entries.length-2} more</button>}</div>
+                onClick={()=>{setSelectedDate(d);setPanelOpen(true);}} className={"flex min-h-8 w-full items-center rounded-md px-1 text-left text-xs font-semibold sm:text-sm "+(d===today?"text-emerald-700":d.slice(0,7)!==anchor.slice(0,7)?"text-slate-500":"text-slate-900")}>{Number(d.slice(-2))}{d===today&&<span className="ml-1 h-1.5 w-1.5 rounded-full bg-emerald-500"/>}</button>
+              <div className="hidden space-y-1 sm:block">{entries.slice(0,2).map(e=>eventChip(e,true))}{entries.length>2&&<button className="text-xs text-emerald-700" onClick={()=>{setSelectedDate(d);setPanelOpen(true);}}>+{entries.length-2} more</button>}</div>
               <div className="flex flex-wrap gap-0.5 sm:hidden">{entries.slice(0,5).map(e=><span key={e.id+e.date} className="h-1.5 w-1.5 rounded-full" style={{backgroundColor:taskColor(e.category,e.color)}}/>)}</div>
             </div>;})}
           </div>
         </>:view==="Week"||view==="Day"?<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {dates.map(d=><div key={d} className="min-w-0 space-y-2 rounded-xl border border-emerald-900 bg-[#1b2c23] p-3">
-            <button className="font-semibold text-emerald-200" onClick={()=>{setSelectedDate(d);setPanelOpen(true);}}>{displayDate(d,{weekday:"short",day:"numeric",month:"short"})}</button>
-            {forDate(d).map(e=>eventChip(e))}<button className="text-xs text-emerald-300" onClick={()=>add(d)}>+ Add task</button>
+          {dates.map(d=><div key={d} className="min-w-0 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <button className="font-semibold text-emerald-800" onClick={()=>{setSelectedDate(d);setPanelOpen(true);}}>{displayDate(d,{weekday:"short",day:"numeric",month:"short"})}</button>
+            {forDate(d).map(e=>eventChip(e))}<button className="text-xs text-emerald-700" onClick={()=>add(d)}>+ Add task</button>
           </div>)}</div>:
         <>
           <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -171,13 +171,13 @@ export function CalendarWorkspace() {
             <select aria-label="Filter crop" className={fieldClass} value={filters.crop} onChange={e=>updateFilters({...filters,crop:e.target.value})}><option value="">All crops</option>{crops.filter(c=>!filters.farm||c.farmId===filters.farm).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>
             <select aria-label="Filter category" className={fieldClass} value={filters.category} onChange={e=>updateFilters({...filters,category:e.target.value})}><option value="">All categories</option>{categories.map(c=><option key={c[0]} value={c[0]}>{c[1]}</option>)}</select>
             <select aria-label="Filter priority" className={fieldClass} value={filters.priority} onChange={e=>updateFilters({...filters,priority:e.target.value})}><option value="">All priorities</option>{["LOW","MEDIUM","HIGH"].map(p=><option key={p}>{p}</option>)}</select>
-            {(["from","to"] as const).map(k=><label key={k} className="text-xs text-zinc-400">{k==="from"?"From date":"To date"}<input type="date" className={fieldClass} value={filters[k]} onChange={e=>updateFilters({...filters,[k]:e.target.value})}/></label>)}
+            {(["from","to"] as const).map(k=><label key={k} className="text-xs text-slate-600">{k==="from"?"From date":"To date"}<input type="date" className={fieldClass} value={filters[k]} onChange={e=>updateFilters({...filters,[k]:e.target.value})}/></label>)}
           </div>
-          <p className="mb-3 text-xs text-zinc-400">Recurring schedules show their next actionable occurrence. Completed and in-progress filters show recorded occurrences.</p>
-          {listQuery.isPending?<p role="status">Loading tasks…</p>:listQuery.error?<p role="alert" className="text-rose-300">{listQuery.error.message} <button className="underline" onClick={()=>void listQuery.refetch()}>Retry</button></p>:
-            view==="Board"?<div className="grid gap-3 lg:grid-cols-3">{statuses.map(s=><div key={s} className="space-y-2 rounded-xl border border-emerald-900 p-3"><h3 className="font-semibold">{statusName(s)}</h3>{listQuery.data?.events.filter(e=>e.status===s).map(e=>eventChip(e))}</div>)}</div>:
+          <p className="mb-3 text-xs text-slate-600">Recurring schedules show their next actionable occurrence. Completed and in-progress filters show recorded occurrences.</p>
+          {listQuery.isPending?<p role="status">Loading tasks…</p>:listQuery.error?<p role="alert" className="text-rose-700">{listQuery.error.message} <button className="underline" onClick={()=>void listQuery.refetch()}>Retry</button></p>:
+            view==="Board"?<div className="grid gap-3 lg:grid-cols-3">{statuses.map(s=><div key={s} className="space-y-2 rounded-xl border border-slate-200 p-3"><h3 className="font-semibold">{statusName(s)}</h3>{listQuery.data?.events.filter(e=>e.status===s).map(e=>eventChip(e))}</div>)}</div>:
             <div className="space-y-2">{listQuery.data?.events.map(e=>eventChip(e))}</div>}
-          {!listQuery.isPending&&!listQuery.error&&!listQuery.data?.events.length&&<p className="py-6 text-center text-sm text-zinc-400">No tasks match these filters.</p>}
+          {!listQuery.isPending&&!listQuery.error&&!listQuery.data?.events.length&&<p className="py-6 text-center text-sm text-slate-600">No tasks match these filters.</p>}
           <div className="mt-3 flex items-center gap-3"><button className={secondaryClass} disabled={page===1} onClick={()=>setPage(p=>p-1)}>Previous</button><span className="text-xs">Page {page}</span>
             <button className={secondaryClass} disabled={page*30>=(listQuery.data?.total||0)} onClick={()=>setPage(p=>p+1)}>Next</button></div>
         </>}
@@ -185,36 +185,36 @@ export function CalendarWorkspace() {
       <aside className="grid content-start gap-4 sm:grid-cols-2 xl:grid-cols-1">
         <section className={surface+" space-y-3 p-4"}>
           <button className="flex w-full items-center justify-between font-bold" aria-expanded={panelOpen} onClick={()=>setPanelOpen(!panelOpen)}>Selected activities <ChevronRight size={16} className={panelOpen?"rotate-90":""}/></button>
-          <p className="text-sm text-emerald-300">{displayDate(selectedDate)}</p>
-          {panelOpen&&<>{sideEvents.length?sideEvents.map(e=><div key={e.id+e.date} className="space-y-1">{eventChip(e)}<p className="pl-3 text-xs text-zinc-400">{e.startTime} · {e.priority} · {statusName(e.status)}</p></div>):<p className="text-sm text-zinc-400">No activities scheduled.</p>}
+          <p className="text-sm text-emerald-700">{displayDate(selectedDate)}</p>
+          {panelOpen&&<>{sideEvents.length?sideEvents.map(e=><div key={e.id+e.date} className="space-y-1">{eventChip(e)}<p className="pl-3 text-xs text-slate-600">{e.startTime} · {e.priority} · {statusName(e.status)}</p></div>):<p className="text-sm text-slate-600">No activities scheduled.</p>}
             <button className={secondaryClass+" w-full"} onClick={()=>add(selectedDate)}><Plus size={16}/> Add for this date</button></>}
         </section>
         <section className={surface+" space-y-3 p-4"}>
-          <h2 className="flex items-center gap-2 font-bold"><CloudSun size={18} className="text-emerald-300"/> Weather</h2>
-          {weather?<><p className="text-xs text-zinc-400">{weather.locationName}{weather.source!=="live"?" · unavailable":""}</p><div className="flex items-center gap-3"><WeatherIcon condition={weather.condition}/><strong className="text-2xl">{Math.round(weather.temperature)}°C</strong></div>
-            <p className="text-sm">{weather.condition}</p><p className="flex flex-wrap gap-3 text-xs text-zinc-300"><span><Droplets size={13} className="inline"/> {weather.humidity}%</span><span>Wind {weather.windSpeed} km/h</span><span>Rain {weather.rainProbability}%</span></p></>:<p className="text-sm text-zinc-400">{weatherLoading?"Loading weather…":weatherError||"Weather unavailable."}</p>}
+          <h2 className="flex items-center gap-2 font-bold"><CloudSun size={18} className="text-emerald-700"/> Weather</h2>
+          {weather?<><p className="text-xs text-slate-600">{weather.locationName}{weather.source!=="live"?" · unavailable":""}</p><div className="flex items-center gap-3"><WeatherIcon condition={weather.condition}/><strong className="text-2xl">{Math.round(weather.temperature)}°C</strong></div>
+            <p className="text-sm">{weather.condition}</p><p className="flex flex-wrap gap-3 text-xs text-slate-900"><span><Droplets size={13} className="inline"/> {weather.humidity}%</span><span>Wind {weather.windSpeed} km/h</span><span>Rain {weather.rainProbability}%</span></p></>:<p className="text-sm text-slate-600">{weatherLoading?"Loading weather…":weatherError||"Weather unavailable."}</p>}
         </section>
-        <section className={surface+" space-y-3 p-4"}><h2 className="font-bold">Task progress</h2><div className="h-2 overflow-hidden rounded-full bg-emerald-950"><div className="h-full rounded-full bg-emerald-400" style={{width:(query.data?.progress||0)+"%"}}/></div>
-          <p className="text-sm text-zinc-300">{query.data?.progress||0}% complete</p><p className="text-xs text-zinc-400">Completed {query.data?.stats.completed||0} · Pending {(query.data?.stats.upcoming||0)+(query.data?.stats.overdue||0)}</p></section>
+        <section className={surface+" space-y-3 p-4"}><h2 className="font-bold">Task progress</h2><div className="h-2 overflow-hidden rounded-full bg-emerald-50"><div className="h-full rounded-full bg-emerald-500" style={{width:(query.data?.progress||0)+"%"}}/></div>
+          <p className="text-sm text-slate-900">{query.data?.progress||0}% complete</p><p className="text-xs text-slate-600">Completed {query.data?.stats.completed||0} · Pending {(query.data?.stats.upcoming||0)+(query.data?.stats.overdue||0)}</p></section>
       </aside>
     </div>
-    {(farmError||cropError)&&<p role="alert" className="text-sm text-amber-300">Farm or crop options could not be refreshed. {farmError||cropError}</p>}
+    {(farmError||cropError)&&<p role="alert" className="text-sm text-amber-800">Farm or crop options could not be refreshed. {farmError||cropError}</p>}
     {editing&&<TaskEditor key={editing.id||"new"} initial={editing.task} farms={farms} crops={crops} editing={Boolean(editing.id)} onClose={closeEditor} onSave={save}/>}
     {detail&&<Modal title={detail.title} onClose={()=>setDetail(null)}>
       <div className="space-y-3">
         <p className="flex items-center gap-2" style={{color:taskColor(detail.category,detail.color)}}><CategoryIcon category={detail.category}/>{categoryName(detail.category)}</p>
-        <p className="text-sm text-zinc-300">{displayDate(detail.date)} {detail.startTime} – {displayDate(detail.occurrenceDue)} {detail.endTime} · {detail.timeZone}</p>
+        <p className="text-sm text-slate-900">{displayDate(detail.date)} {detail.startTime} – {displayDate(detail.occurrenceDue)} {detail.endTime} · {detail.timeZone}</p>
         <p>Farm {detail.farm?.name||"None"} · Crop {detail.crop?.name||"None"}</p><p>Priority {detail.priority} · {statusName(detail.status)}</p>
-        {detail.description&&<p className="whitespace-pre-wrap">{detail.description}</p>}{detail.notes&&<p className="whitespace-pre-wrap text-zinc-300">Notes · {detail.notes}</p>}
-        <p className="flex items-center gap-2 text-sm text-zinc-400"><Clock size={15}/>{detail.reminderMinutes===null?"No reminder":`Reminder ${detail.reminderMinutes} min before`}</p>
+        {detail.description&&<p className="whitespace-pre-wrap">{detail.description}</p>}{detail.notes&&<p className="whitespace-pre-wrap text-slate-900">Notes · {detail.notes}</p>}
+        <p className="flex items-center gap-2 text-sm text-slate-600"><Clock size={15}/>{detail.reminderMinutes===null?"No reminder":`Reminder ${detail.reminderMinutes} min before`}</p>
         <div className="flex flex-wrap gap-2">
           {statuses.filter(s=>s!==detail.status).map(s=><button key={s} disabled={busy} className={secondaryClass} onClick={()=>setStatus(detail,s)}>{s==="COMPLETED"?<Check size={16}/>:<RotateCcw size={16}/>} {s==="COMPLETED"?"Complete":s==="TODO"?"Reopen":"Start"}</button>)}
           <button className={secondaryClass} onClick={()=>{setEditing({id:detail.id,task:taskInput(detail)});setDetail(null);}}><Pencil size={16}/> Edit / reschedule</button>
-          <button className={secondaryClass+" text-rose-300"} disabled={busy} onClick={()=>remove(detail)}><Trash2 size={16}/> Delete</button>
+          <button className={secondaryClass+" text-rose-700"} disabled={busy} onClick={()=>remove(detail)}><Trash2 size={16}/> Delete</button>
         </div>
-        {error&&<p role="alert" className="text-rose-300">{error}</p>}
+        {error&&<p role="alert" className="text-rose-700">{error}</p>}
       </div>
     </Modal>}
-    {toast&&<div role="status" className="fixed bottom-20 right-4 z-50 rounded-xl border border-emerald-700 bg-[#183a2a] px-4 py-3 text-sm shadow-xl md:bottom-5">{toast}</div>}
+    {toast&&<div role="status" className="fixed bottom-20 right-4 z-50 rounded-xl border border-emerald-700 bg-emerald-800 text-white px-4 py-3 text-sm shadow-xl md:bottom-5">{toast}</div>}
   </div>;
 }

@@ -121,7 +121,7 @@ export function CameraModal({ isOpen, onClose, onCapture }: CameraModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in">
-      <div className="relative w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+      <div className="relative w-full max-w-lg bg-white border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-4 border-b border-slate-800 text-white">
           <div className="flex items-center gap-2 font-bold text-base">
@@ -132,7 +132,7 @@ export function CameraModal({ isOpen, onClose, onCapture }: CameraModalProps) {
             type="button"
             onClick={handleClose}
             aria-label="Close camera"
-            className="min-h-11 min-w-11 touch-manipulation rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="min-h-11 min-w-11 touch-manipulation rounded-full text-slate-600 hover:text-white hover:bg-slate-800 transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -170,7 +170,7 @@ export function CameraModal({ isOpen, onClose, onCapture }: CameraModalProps) {
                 variant="outline"
                 size="sm"
                 onClick={toggleFacingMode}
-                className="bg-slate-900/70 border-slate-700 text-white hover:bg-slate-800"
+                className="bg-white/70 border-slate-700 text-slate-900 hover:bg-slate-800"
               >
                 <RefreshCw className="h-4 w-4 mr-1" />
                 Flip
@@ -186,7 +186,7 @@ export function CameraModal({ isOpen, onClose, onCapture }: CameraModalProps) {
               <Button
                 variant="outline"
                 onClick={() => setCapturedImage(null)}
-                className="flex-1 text-slate-300 border-slate-700"
+                className="flex-1 text-slate-900 border-slate-700"
               >
                 Retake
               </Button>

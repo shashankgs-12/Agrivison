@@ -191,7 +191,7 @@ export default function CropsPage() {
               placeholder="Filter crops by name or farm..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-11 px-4 text-sm bg-white border border-slate-200 rounded-xl w-full max-w-md focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-900 dark:border-slate-800 dark:text-white"
+              className="h-11 px-4 text-sm bg-white border border-slate-200 rounded-xl w-full max-w-md focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-900"
             />
           </div>
 
@@ -249,23 +249,23 @@ export default function CropsPage() {
                     {/* Data Details */}
                     <div className="grid grid-cols-2 gap-2 text-xs pt-1">
                       <div className="p-2.5 bg-slate-50 rounded-lg dark:bg-slate-800/80">
-                        <span className="text-slate-400 font-medium">Planting Date</span>
+                        <span className="text-slate-600 font-medium">Planting Date</span>
                         <p className="font-bold text-slate-800 mt-0.5 dark:text-slate-200">{crop.sowingDate}</p>
                       </div>
                       <div className="p-2.5 bg-slate-50 rounded-lg dark:bg-slate-800/80">
-                        <span className="text-slate-400 font-medium">{lifecycle.lifecycleType === "PERENNIAL" ? "Harvest cycle" : "Expected Harvest"}</span>
+                        <span className="text-slate-600 font-medium">{lifecycle.lifecycleType === "PERENNIAL" ? "Harvest cycle" : "Expected Harvest"}</span>
                         <p className="font-bold text-slate-800 mt-0.5 dark:text-slate-200">{harvestDescription}</p>
                       </div>
                       <div className="p-2.5 bg-slate-50 rounded-lg dark:bg-slate-800/80">
-                        <span className="text-slate-400 font-medium">Crop age</span>
+                        <span className="text-slate-600 font-medium">Crop age</span>
                         <p className="font-bold text-slate-800 mt-0.5 dark:text-slate-200">{lifecycle.ageLabel}</p>
                       </div>
                       <div className="p-2.5 bg-slate-50 rounded-lg dark:bg-slate-800/80">
-                        <span className="text-slate-400 font-medium">Area</span>
+                        <span className="text-slate-600 font-medium">Area</span>
                         <p className="font-bold text-slate-800 mt-0.5 dark:text-slate-200">{crop.area} Acres</p>
                       </div>
                       <div className="p-2.5 bg-slate-50 rounded-lg dark:bg-slate-800/80">
-                        <span className="text-slate-400 font-medium">Water Need</span>
+                        <span className="text-slate-600 font-medium">Water Need</span>
                         <p className="font-bold text-slate-800 mt-0.5 dark:text-slate-200">{crop.waterNeed}</p>
                       </div>
                     </div>
@@ -279,7 +279,7 @@ export default function CropsPage() {
                     </span>
                     <button
                       onClick={() => deleteCrop(crop.id)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 transition-colors"
+                      className="p-1.5 text-slate-600 hover:text-rose-600 transition-colors"
                       title="Delete crop"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -303,7 +303,7 @@ export default function CropsPage() {
               </h3>
               <button
                 onClick={() => { setIsCropHelpOpen(false); setIsAddModalOpen(false); }}
-                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white"
+                className="p-1.5 text-slate-600 hover:text-slate-600 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -326,7 +326,7 @@ export default function CropsPage() {
                       area: farm ? Math.min(current.area, farm.area) : current.area,
                     }));
                   }}
-                  className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white font-bold"
+                  className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900 font-bold"
                 >
                   <option value="">-- Choose Farm --</option>
                   {farms.map((f) => (
@@ -351,7 +351,7 @@ export default function CropsPage() {
                     placeholder="e.g. Paddy, Wheat, Cotton"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
                 </div>
                 <div>
@@ -361,7 +361,7 @@ export default function CropsPage() {
                     placeholder="e.g. Sona Masuri, Basmati"
                     value={formData.variety}
                     onChange={(e) => setFormData({ ...formData, variety: e.target.value })}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
                 </div>
               </div>
@@ -373,7 +373,7 @@ export default function CropsPage() {
                     required
                     value={formData.sowingDate}
                     onChange={(e) => setFormData({ ...formData, sowingDate: e.target.value })}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
               </div>
 
@@ -389,7 +389,7 @@ export default function CropsPage() {
                     value={formData.growthStage}
                     required
                     onChange={(e) => setFormData({ ...formData, growthStage: e.target.value as Crop["growthStage"] })}
-                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   >
                     <option value="">Select growth stage</option>
                     <option value="Seedling">Seedling</option>
@@ -413,7 +413,7 @@ export default function CropsPage() {
                       setFormError(null);
                       setFormData({ ...formData, area: Number(e.target.value) });
                     }}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
                 </div>
 
@@ -423,7 +423,7 @@ export default function CropsPage() {
                     value={formData.waterNeed}
                     required
                     onChange={(e) => setFormData({ ...formData, waterNeed: e.target.value as Crop["waterNeed"] })}
-                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   >
                     <option value="">Select water need</option>
                     <option value="Low">Low</option>

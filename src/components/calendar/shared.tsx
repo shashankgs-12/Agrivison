@@ -15,10 +15,10 @@ export type TaskEvent=TaskInput & {
   id:string;date:string;occurrenceDue:string;status:Status;
   farm:{id:number;name:string}|null;crop:{id:string;name:string}|null;
 };
-export const fieldClass="min-h-11 w-full min-w-0 rounded-xl border border-emerald-900/70 bg-[#101e18] px-3 py-2 text-sm text-zinc-100 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20";
+export const fieldClass="min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20";
 export const primaryClass="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50";
-export const secondaryClass="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-900 bg-[#1a2b23] px-3 py-2 text-sm font-medium text-zinc-200 transition hover:border-emerald-600 disabled:opacity-50";
-export const surface="min-w-0 rounded-2xl border border-emerald-900/60 bg-[#16251e] shadow-lg shadow-black/10";
+export const secondaryClass="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800 transition hover:border-emerald-500 hover:bg-emerald-50 disabled:opacity-50";
+export const surface="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm";
 export async function calendarApi<T>(path:string,method="GET",body?:unknown,signal?:AbortSignal):Promise<T> {
   const response=await fetch("/api/calendar"+path,{method,signal,cache:"no-store",headers:body?{"Content-Type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined});
   const data=await response.json();

@@ -33,7 +33,7 @@ export default function NotificationsPage() {
         <h2 className="text-lg font-bold">Farm task reminders</h2>
         {alerts.map(alert=><div key={alert.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-800/40 p-4">
           <div><p className="font-semibold">{alert.kind==="OVERDUE"?"Overdue":"Reminder"} · {alert.task.title}</p>
-            <p className="text-xs text-zinc-400">{alert.date}</p></div>
+            <p className="text-xs text-zinc-600">{alert.date}</p></div>
           <div className="flex gap-3 text-sm"><Link href="/calendar" className="text-emerald-400">Calendar</Link>
             {!alert.readAt&&<button onClick={()=>void readTask(alert.id).catch(()=>setNoticeError("Could not mark the reminder as read."))}>Mark read</button>}</div>
         </div>)}
@@ -86,7 +86,7 @@ export default function NotificationsPage() {
                   <h3 className="font-bold text-sm text-slate-900 dark:text-white">
                     Disease Scan: {record.diseaseName}
                   </h3>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-slate-600">
                     {new Date(record.timestamp).toLocaleDateString()}
                   </span>
                 </div>

@@ -8,7 +8,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="min-h-dvh bg-white dark:bg-black text-zinc-900 dark:text-zinc-100 flex flex-col">
+    <div className="min-h-dvh bg-background text-foreground flex flex-col">
       {/* Auth Header */}
       <div className="px-4 py-3 sm:px-6 sm:py-5 flex items-center justify-between">
         <Link href="/" className="inline-flex items-center gap-2.5 min-h-[44px]">

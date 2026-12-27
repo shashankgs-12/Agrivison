@@ -61,6 +61,9 @@ export function Header() {
   const [showSearchResults, setShowSearchResults] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchFormRef = useRef<HTMLFormElement>(null);
+  const languageMenuRef = useRef<HTMLDivElement>(null);
+  const notificationMenuRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
   const currentLang = SUPPORTED_LANGUAGES.find(
     (l) => l.code === preferences.dashboard
@@ -143,20 +146,26 @@ export function Header() {
   };
 
   useEffect(() => {
-    const closeSearchOnOutsideClick = (event: MouseEvent) => {
-      if (!searchFormRef.current?.contains(event.target as Node)) {
-        setShowSearchResults(false);
-      }
+    const closeMenusOnOutsidePointer = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!searchFormRef.current?.contains(target)) setShowSearchResults(false);
+      if (!languageMenuRef.current?.contains(target)) setShowLangMenu(false);
+      if (!notificationMenuRef.current?.contains(target)) setShowNotifications(false);
+      if (!userMenuRef.current?.contains(target)) setShowUserMenu(false);
     };
-    const closeSearchOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setShowSearchResults(false);
+    const closeMenusOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setShowSearchResults(false);
+      setShowLangMenu(false);
+      setShowNotifications(false);
+      setShowUserMenu(false);
     };
 
-    document.addEventListener("mousedown", closeSearchOnOutsideClick);
-    document.addEventListener("keydown", closeSearchOnEscape);
+    document.addEventListener("pointerdown", closeMenusOnOutsidePointer);
+    document.addEventListener("keydown", closeMenusOnEscape);
     return () => {
-      document.removeEventListener("mousedown", closeSearchOnOutsideClick);
-      document.removeEventListener("keydown", closeSearchOnEscape);
+      document.removeEventListener("pointerdown", closeMenusOnOutsidePointer);
+      document.removeEventListener("keydown", closeMenusOnEscape);
     };
   }, []);
 
@@ -165,6 +174,7 @@ export function Header() {
       {/* Left: Mobile Toggle & Search Bar */}
       <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-md min-w-0">
         <button
+          type="button"
           onClick={toggleMobileMenu}
           className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
           aria-label="Open navigation menu"
@@ -182,7 +192,7 @@ export function Header() {
           <button
             type="submit"
             aria-label="Search farms and crops"
-            className="absolute left-1.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-700/70 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+            className="absolute left-1.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-700/70 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
           >
             <Search className="h-4 w-4" />
           </button>
@@ -199,14 +209,14 @@ export function Header() {
             autoComplete="off"
             aria-label={copy.header.search}
             aria-controls={showSearchResults && normalizedSearch ? "header-search-results" : undefined}
-            className="h-10 w-full rounded-full border border-white/5 bg-slate-800/80 pl-11 pr-4 text-xs text-slate-100 outline-none transition-colors placeholder:text-slate-400 hover:border-emerald-500/20 focus:border-emerald-400/50 focus:bg-slate-800/80 focus:ring-2 focus:ring-emerald-500/20 md:text-sm"
+            className="h-10 w-full rounded-full border border-slate-200 bg-slate-50 pl-11 pr-4 text-xs text-slate-900 outline-none transition-[background-color,border-color,box-shadow] placeholder:text-slate-500 hover:border-emerald-300 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-700/15 md:text-sm"
           />
           {showSearchResults && normalizedSearch && (
             <div
               id="header-search-results"
               role="region"
               aria-label="Farm and crop search results"
-              className="liquid-glass-panel absolute left-0 right-0 top-full z-[60] mt-2 max-h-80 overflow-y-auto rounded-2xl border border-emerald-500/20 bg-slate-900/95 p-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl"
+              className="liquid-glass-panel absolute left-0 right-0 top-full z-[60] mt-2 max-h-80 overflow-y-auto rounded-2xl border border-emerald-500/20 bg-white/95 p-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl"
             >
               {searchResults.length > 0 ? (
                 <>
@@ -221,19 +231,19 @@ export function Header() {
                       className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-emerald-500/10 focus-visible:bg-emerald-500/10 focus-visible:outline-none"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-xs font-semibold text-slate-100">{result.title}</span>
-                        <span className="block truncate pt-0.5 text-[10px] text-slate-400">{result.subtitle}</span>
+                        <span className="block truncate text-xs font-semibold text-slate-900">{result.title}</span>
+                        <span className="block truncate pt-0.5 text-[10px] text-slate-600">{result.subtitle}</span>
                       </span>
-                      <span className="shrink-0 rounded-full border border-emerald-400/15 bg-emerald-400/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-emerald-300">
+                      <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-emerald-800">
                         {result.kind}
                       </span>
                     </button>
                   ))}
                 </>
               ) : farmsLoading || cropsLoading ? (
-                <p role="status" className="px-3 py-4 text-xs text-slate-400">Loading your farms and crops…</p>
+                <p role="status" className="px-3 py-4 text-xs text-slate-600">Loading your farms and crops…</p>
               ) : (
-                <p className="px-3 py-4 text-xs text-slate-400">No farms or crops match “{searchTerm.trim()}”.</p>
+                <p className="px-3 py-4 text-xs text-slate-600">No farms or crops match “{searchTerm.trim()}”.</p>
               )}
             </div>
           )}
@@ -250,8 +260,9 @@ export function Header() {
         </div>
 
         {/* Language Dropdown */}
-        <div className="relative">
+        <div className="relative" ref={languageMenuRef}>
           <button
+            type="button"
             onClick={() => {
               setShowLangMenu(!showLangMenu);
               setShowNotifications(false);
@@ -260,6 +271,8 @@ export function Header() {
             className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
             title="Select Language"
             aria-label="Select language"
+            aria-haspopup="true"
+            aria-expanded={showLangMenu}
           >
             <Globe className="h-4 w-4 text-emerald-600" />
             <span className="hidden sm:inline">{currentLang.name.split(" ")[0]}</span>
@@ -290,8 +303,9 @@ export function Header() {
         </div>
 
         {/* Notifications Bell */}
-        <div className="relative">
+        <div className="relative" ref={notificationMenuRef}>
           <button
+            type="button"
             onClick={() => {
               setShowNotifications(!showNotifications);
               setShowLangMenu(false);
@@ -299,6 +313,8 @@ export function Header() {
             }}
             className="relative min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 transition-colors dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
             aria-label="Notifications"
+            aria-haspopup="true"
+            aria-expanded={showNotifications}
           >
             <Bell className="h-5 w-5" />
             {(activeAlerts.length > 0 || unreadNotices.length > 0 || unreadTasks.length > 0) && (
@@ -307,7 +323,7 @@ export function Header() {
           </button>
 
           {showNotifications && (
-            <div className="liquid-glass-panel absolute right-0 mt-2 w-80 bg-white/95 rounded-2xl shadow-2xl border border-slate-200 p-4 z-50 animate-fade-in dark:bg-slate-900/95 dark:border-slate-800">
+            <div className="liquid-glass-panel absolute right-0 mt-2 w-80 max-w-[calc(100vw-1rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl z-50 animate-fade-in dark:bg-slate-900/95 dark:border-slate-800">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 mb-2">
                 <span className="font-bold text-sm text-slate-900 dark:text-white">Notifications</span>
                 <Badge className={activeAlerts.length > 0 ? "bg-rose-500 text-white" : "bg-emerald-600 text-white"}>
@@ -359,8 +375,9 @@ export function Header() {
         <div className="h-6 w-px bg-slate-200 dark:bg-slate-800" />
 
         {/* User Profile Menu */}
-        <div className="relative">
+        <div className="relative" ref={userMenuRef}>
           <button
+            type="button"
             onClick={() => {
               setShowUserMenu(!showUserMenu);
               setShowNotifications(false);
@@ -368,6 +385,8 @@ export function Header() {
             }}
             className="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label="User profile menu"
+            aria-haspopup="true"
+            aria-expanded={showUserMenu}
           >
             <Avatar src={userAvatar} fallback={userName.charAt(0)} alt={userName} size="md" />
             <div className="hidden sm:flex flex-col text-left">
@@ -378,7 +397,7 @@ export function Header() {
                 {userRole}
               </span>
             </div>
-            <ChevronDown className="h-3.5 w-3.5 text-slate-400 hidden sm:block" />
+            <ChevronDown className="h-3.5 w-3.5 text-slate-600 hidden sm:block" />
           </button>
 
           {showUserMenu && (
@@ -404,6 +423,7 @@ export function Header() {
 
               <div className="border-t border-slate-100 dark:border-slate-800 pt-1">
                 <button
+                  type="button"
                   onClick={handleLogout}
                   className="w-full px-4 py-2 text-xs font-bold flex items-center gap-2 text-rose-600 hover:bg-rose-50 transition-colors dark:text-rose-400 dark:hover:bg-rose-950/40 cursor-pointer"
                 >

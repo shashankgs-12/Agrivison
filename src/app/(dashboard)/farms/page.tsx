@@ -41,7 +41,7 @@ type QuickCropFormData = {
 const GISMapEngine = dynamic(() => import("@/components/maps/gis-map-engine"), {
   ssr: false,
   loading: () => (
-    <div className="h-[460px] w-full bg-slate-900 rounded-2xl flex items-center justify-center text-slate-400 text-xs font-bold animate-pulse">
+    <div className="h-[460px] w-full bg-white rounded-2xl flex items-center justify-center text-slate-600 text-xs font-bold animate-pulse">
       Loading GIS Map Engine...
     </div>
   ),
@@ -223,13 +223,13 @@ export default function FarmsPage() {
       {/* Search & View Mode Toolbar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
           <input
             type="text"
             placeholder="Search farm name, location, or crop..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-10 pl-10 pr-4 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-900 dark:border-slate-800 dark:text-white"
+            className="w-full h-10 pl-10 pr-4 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-900"
           />
         </div>
 
@@ -262,12 +262,12 @@ export default function FarmsPage() {
       {/* Interactive Read-Only Map View */}
       {view === "map" && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between bg-slate-900 text-white px-4 py-2 rounded-xl text-xs">
+          <div className="flex items-center justify-between bg-white text-slate-900 px-4 py-2 rounded-xl text-xs">
             <span className="font-bold text-emerald-400 flex items-center gap-1.5">
               <Layers className="h-4 w-4" />
               Viewing: {selectedFarm?.name || "Select a farm marker"}
             </span>
-            <span className="text-[11px] text-slate-300">
+            <span className="text-[11px] text-slate-900">
               📐 {selectedFarm?.area || 0} Acres • {selectedFarm?.location || ""}
             </span>
           </div>
@@ -312,7 +312,32 @@ export default function FarmsPage() {
           </Link>
         </div>
       ) : (
-        view !== "map" && (
+        view !== "map" && (filteredFarms.length === 0 ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-2xl border border-slate-200 bg-white px-5 py-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+              <Search className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+              No farms match “{search.trim()}”
+            </h2>
+            <p className="mx-auto mt-1 max-w-md text-sm text-slate-600 dark:text-slate-400">
+              Try a different farm name, village, or crop, or clear the search to see all registered farms.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-5"
+              onClick={() => setSearch("")}
+            >
+              Clear search
+            </Button>
+          </div>
+        ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredFarms.map((farm) => {
               const isAlert = farm.status === "Alert Active";
@@ -346,13 +371,13 @@ export default function FarmsPage() {
                     {/* Farm Specs Grid */}
                     <div className="grid grid-cols-2 gap-2 text-xs pt-1">
                       <div className="p-2.5 bg-slate-50 rounded-xl dark:bg-slate-800/80">
-                        <span className="text-slate-400 font-medium text-[10px] uppercase">Land Area</span>
+                        <span className="text-slate-600 font-medium text-[10px] uppercase">Land Area</span>
                         <p className="font-bold text-slate-800 mt-0.5 dark:text-slate-200">
                           {farm.area} Acres
                         </p>
                       </div>
                       <div className="p-2.5 bg-slate-50 rounded-xl dark:bg-slate-800/80">
-                        <span className="text-slate-400 font-medium text-[10px] uppercase">Plants Registered</span>
+                        <span className="text-slate-600 font-medium text-[10px] uppercase">Plants Registered</span>
                         <p className="font-bold text-emerald-600 mt-0.5 dark:text-emerald-400 flex items-center gap-1 text-[11px]">
                           🌱 {farmCropsList.length} Plant(s)
                         </p>
@@ -389,7 +414,7 @@ export default function FarmsPage() {
                           e.stopPropagation();
                           void deleteFarm(farm.id).catch((error) => setDataError(error instanceof Error ? error.message : "Farm could not be deleted."));
                         }}
-                        className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                        className="p-1 text-slate-600 hover:text-rose-600 transition-colors cursor-pointer"
                         title="Delete farm"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -400,7 +425,7 @@ export default function FarmsPage() {
               );
             })}
           </div>
-        )
+        ))
       )}
 
       {/* Add Plant to Specific Farm Modal */}
@@ -419,7 +444,7 @@ export default function FarmsPage() {
               </div>
               <button
                 onClick={() => setPlantModalFarm(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                className="p-1.5 text-slate-600 hover:text-slate-600 dark:hover:text-white cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -441,7 +466,7 @@ export default function FarmsPage() {
                     placeholder="e.g. Paddy, Wheat, Tomato"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
                 </div>
                 <div>
@@ -451,7 +476,7 @@ export default function FarmsPage() {
                     placeholder="e.g. Sona Masuri, Hybrid"
                     value={formData.variety}
                     onChange={(e) => setFormData({ ...formData, variety: e.target.value })}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
                 </div>
               </div>
@@ -463,7 +488,7 @@ export default function FarmsPage() {
                     required
                     value={formData.sowingDate}
                     onChange={(e) => setFormData({ ...formData, sowingDate: e.target.value })}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
               </div>
 
@@ -476,7 +501,7 @@ export default function FarmsPage() {
                     value={formData.growthStage}
                     required
                     onChange={(e) => setFormData({ ...formData, growthStage: e.target.value as Crop["growthStage"] })}
-                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   >
                     <option value="">Select growth stage</option>
                     <option value="Seedling">Seedling</option>
@@ -496,7 +521,7 @@ export default function FarmsPage() {
                     max={plantModalFarm.area}
                     value={formData.area}
                     onChange={(e) => setFormData({ ...formData, area: Number(e.target.value) })}
-                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
                 </div>
 
@@ -506,7 +531,7 @@ export default function FarmsPage() {
                     value={formData.waterNeed}
                     required
                     onChange={(e) => setFormData({ ...formData, waterNeed: e.target.value as Crop["waterNeed"] })}
-                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   >
                     <option value="">Select water need</option>
                     <option value="Low">Low</option>

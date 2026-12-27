@@ -86,11 +86,11 @@ export function RecentActivity() {
       <div className="p-4 space-y-0">
         {activities.length === 0 ? (
           <div className="text-center py-6 space-y-3">
-            <Clock className="h-8 w-8 text-slate-400 mx-auto" />
+            <Clock className="h-8 w-8 text-slate-600 mx-auto" />
             <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
               {copy.noActivity}
             </p>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-600">
               {copy.addFirstFarm}
             </p>
             <Link href="/farms/add">

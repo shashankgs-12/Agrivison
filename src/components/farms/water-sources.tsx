@@ -8,12 +8,12 @@ export function WaterSources({ value, onChange }: { value: string; onChange: (va
   return (
     <fieldset className="space-y-2">
       <legend className="mb-2 font-semibold">Water sources</legend>
-      <p className="text-xs text-slate-400">Select all sources used on this field.</p>
+      <p className="text-xs text-slate-600">Select all sources used on this field.</p>
       <div className="flex flex-wrap gap-2">
         {options.map((source) => {
           const checked = selected.includes(source);
           return (
-            <label key={source} className={`cursor-pointer rounded-xl border px-3 py-2 text-sm transition-colors focus-within:ring-2 focus-within:ring-emerald-400 ${checked ? "border-emerald-400 bg-emerald-900/60 text-emerald-100" : "border-slate-700 bg-slate-900 text-slate-300"}`}>
+            <label key={source} className={`cursor-pointer rounded-xl border px-3 py-2 text-sm transition-colors focus-within:ring-2 focus-within:ring-emerald-400 ${checked ? "border-emerald-500 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-white text-slate-900 hover:border-slate-400"}`}>
               <input type="checkbox" className="sr-only" checked={checked} onChange={() => {
                 onChange((checked ? selected.filter((item) => item !== source) : [...selected, source]).join(", "));
               }} />

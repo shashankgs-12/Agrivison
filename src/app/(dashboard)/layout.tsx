@@ -88,7 +88,7 @@ export default function DashboardLayout({
 
   return (
     <QueryProvider>
-      <div className="min-h-dvh bg-white dark:bg-black text-zinc-900 dark:text-zinc-100">
+      <div className="min-h-dvh bg-background text-foreground">
         {/* Keep dashboard destinations out of the way until onboarding is complete. */}
         {!completingProfile && <MobileDrawer />}
 
@@ -98,7 +98,7 @@ export default function DashboardLayout({
         {/* Main content area */}
         <div
           className={cn(
-            "min-w-0 transition-[margin] duration-300 ease-in-out",
+            "min-w-0 transition-[margin] duration-200 ease-out",
             completingProfile ? "md:ml-0" : sidebarOpen ? "md:ml-64" : "md:ml-20"
           )}
         >
@@ -106,7 +106,7 @@ export default function DashboardLayout({
           <Header />
 
           {/* Page content */}
-          <main className="min-w-0 min-h-[calc(100dvh-4rem)] p-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:p-5 sm:pb-[calc(5rem+env(safe-area-inset-bottom)) md:p-6 md:pb-6">
+          <main className="app-main min-w-0 min-h-[calc(100dvh-4rem)] p-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:p-5 sm:pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-6">
             {isDemo && (
               <p role="status" className="mx-auto mb-5 max-w-5xl rounded-xl border border-emerald-700/70 bg-emerald-950/40 p-3 text-sm font-semibold text-emerald-200">
                 Read-only live demo · Mandya sample farm data. Changes are disabled and sample scans are illustrative.

@@ -36,17 +36,17 @@ export function WeatherWidget() {
     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-800">
       <div className="px-4 pt-3"><OfflineModeBadge cachedData={offlineMode} hasCachedData={Boolean(weather)} /></div>
       {/* Header Banner */}
-      <div className="bg-gradient-to-br from-[#133829] via-[#0e2a20] to-[#0e221b] p-5 text-white relative overflow-hidden">
+      <div className="relative overflow-hidden bg-[#eaf3e9] p-5 text-slate-900">
         <div className="flex items-center justify-between gap-2 mb-2 relative z-10">
-          <div className="flex items-center gap-1.5 bg-black/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold">
-            <MapPin className="h-3.5 w-3.5 text-amber-300" />
+          <div className="flex min-w-0 items-center gap-1.5 rounded-full border border-emerald-200 bg-white/80 px-3 py-1 text-xs font-bold text-slate-800">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
             <span className="truncate max-w-[180px]">{locationName}</span>
           </div>
 
           <button
             onClick={() => detectGPSAndFetch()}
             disabled={loading}
-            className="flex items-center gap-1 bg-white/20 hover:bg-white/30 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold text-white transition-all"
+            className="flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-800 transition-colors hover:bg-emerald-50 disabled:opacity-60"
             title={copy.refreshWeather}
           >
             <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
@@ -64,13 +64,13 @@ export function WeatherWidget() {
 
         <div className="flex items-end gap-2 mt-2">
           <span className="text-4xl font-extrabold leading-none">{temp === null ? "—" : `${temp}°`}</span>
-          <span className="text-sm text-emerald-100 pb-1">C</span>
+          <span className="pb-1 text-sm text-slate-600">C</span>
         </div>
-        <p className="text-xs font-bold text-emerald-100 mt-1 uppercase tracking-wider">
+        <p className="mt-1 text-xs font-bold uppercase tracking-wider text-slate-700">
           {condition}
         </p>
         {weather?.source === "fallback" && (
-          <p className="text-[10px] font-semibold text-amber-100 mt-1">
+          <p className="mt-1 text-[10px] font-semibold text-amber-800">
             {copy.estimateNote}
           </p>
         )}

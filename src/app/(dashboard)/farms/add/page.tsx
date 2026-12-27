@@ -31,7 +31,7 @@ import { WaterSources } from "@/components/farms/water-sources";
 const GISMapEngine = dynamic(() => import("@/components/maps/gis-map-engine"), {
   ssr: false,
   loading: () => (
-    <div className="h-[440px] w-full bg-slate-900 rounded-2xl flex items-center justify-center text-slate-400 text-xs font-bold animate-pulse">
+    <div className="h-[440px] w-full bg-white rounded-2xl flex items-center justify-center text-slate-600 text-xs font-bold animate-pulse">
       Loading GIS Map Engine...
     </div>
   ),
@@ -415,7 +415,7 @@ export default function AddFarmPage() {
                 setIsManualDrawingActive(false);
                 handleClearManualPoints();
               }}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-slate-900 dark:text-white rounded-3xl p-6 shadow-md hover:shadow-lg cursor-pointer transition-all hover:scale-[1.02] space-y-4 group"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-slate-900 dark:text-slate-900 rounded-3xl p-6 shadow-md hover:shadow-lg cursor-pointer transition-all hover:scale-[1.02] space-y-4 group"
             >
               <div className="flex items-center justify-between">
                 <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold uppercase px-3 py-1 rounded-full">
@@ -481,22 +481,22 @@ export default function AddFarmPage() {
               </button>
             </div>
           )}
-          {selectedMode==="live-gps" && <div className="rounded-xl border border-emerald-900 bg-[#14211b] p-3 text-sm text-zinc-200" role="status">
+          {selectedMode==="live-gps" && <div className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-zinc-900" role="status">
             <p>{gpsStatus} · {gpsAccuracy===null?"Waiting for fix":`±${gpsAccuracy.toFixed(0)} m`}</p>
-            {userLocation&&<p className="font-mono text-xs text-zinc-400">{userLocation.lat.toFixed(6)}, {userLocation.lng.toFixed(6)}</p>}
+            {userLocation&&<p className="font-mono text-xs text-zinc-600">{userLocation.lat.toFixed(6)}, {userLocation.lng.toFixed(6)}</p>}
             {trackingStatus==="completed"&&<button type="button" className="mt-2 text-emerald-300 underline" onClick={()=>setReviewOpen(!reviewOpen)}>{reviewOpen?"Hide point editor":"Review and edit boundary points"}</button>}
-            {trackingStatus==="completed"&&reviewOpen&&<div className="mt-3 max-h-64 space-y-2 overflow-y-auto">{liveTrackPoints.map((p,i)=><div key={i} className="grid grid-cols-[auto_1fr_1fr] items-center gap-2"><span>{i+1}</span>{([0,1] as const).map(axis=><input key={axis+":"+p[axis]} aria-label={`Point ${i+1} ${axis===0?"latitude":"longitude"}`} type="number" step="any" defaultValue={p[axis]} onBlur={e=>editSurveyPoint(i,axis,e.target.value)} className="min-w-0 rounded-lg border border-emerald-900 bg-[#101b16] p-2"/>)}</div>)}</div>}
+            {trackingStatus==="completed"&&reviewOpen&&<div className="mt-3 max-h-64 space-y-2 overflow-y-auto">{liveTrackPoints.map((p,i)=><div key={i} className="grid grid-cols-[auto_1fr_1fr] items-center gap-2"><span>{i+1}</span>{([0,1] as const).map(axis=><input key={axis+":"+p[axis]} aria-label={`Point ${i+1} ${axis===0?"latitude":"longitude"}`} type="number" step="any" defaultValue={p[axis]} onBlur={e=>editSurveyPoint(i,axis,e.target.value)} className="min-w-0 rounded-lg border border-slate-200 bg-white p-2"/>)}</div>)}</div>}
             {trackingStatus==="completed"&&reviewOpen&&<details className="mt-2"><summary className="cursor-pointer text-emerald-300">Original GPS observations</summary>
               <div className="max-h-48 overflow-y-auto font-mono text-xs">{originalFixes.map((p,i)=><p key={i}>{i+1}. {p.lat.toFixed(6)}, {p.lng.toFixed(6)} · ±{p.accuracy.toFixed(1)} m</p>)}</div>
             </details>}
           </div>}
-          {selectedMode==="live-gps" && <label className="flex flex-wrap items-center gap-3 text-sm text-slate-300">
+          {selectedMode==="live-gps" && <label className="flex flex-wrap items-center gap-3 text-sm text-slate-900">
             Maximum accepted GPS error
             <select value={accuracyLimit} disabled={trackingStatus!=="idle"} onChange={e=>setAccuracyLimit(Number(e.target.value))}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white">
+              className="rounded-lg border border-slate-700 bg-white px-3 py-2 text-slate-900">
               {[1,3,5,10,15,25].map(n=><option key={n} value={n}>{n} metre{n===1?"":"s"}</option>)}
             </select>
-            <span className="basis-full text-xs text-slate-400">The 1 m setting accepts only fixes reported within 1 m. Most phones cannot reliably achieve this. Move outdoors, enable precise location, or explicitly choose a wider threshold.</span>
+            <span className="basis-full text-xs text-slate-600">The 1 m setting accepts only fixes reported within 1 m. Most phones cannot reliably achieve this. Move outdoors, enable precise location, or explicitly choose a wider threshold.</span>
           </label>}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -551,7 +551,7 @@ export default function AddFarmPage() {
 
                   {/* Option 1: Live GPS Walk Control Bar */}
                   {selectedMode === "live-gps" && (
-                    <div className="relative mt-3 bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white p-3.5 rounded-2xl shadow-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="relative mt-3 bg-white/95 backdrop-blur-md border border-slate-700 text-slate-900 p-3.5 rounded-2xl shadow-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-xs font-bold text-emerald-400">
@@ -561,7 +561,7 @@ export default function AddFarmPage() {
                             {trackingStatus === "completed" && "✅ Boundary Recorded!"}
                             {trackingStatus === "idle" && "Ready to walk field perimeter"}
                           </span>
-                          <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-bold">
+                          <span className="text-[10px] bg-slate-100 text-slate-900 px-2 py-0.5 rounded-full font-bold">
                             {liveTrackPoints.length} points · {distanceWalkedMeters}m walked · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")} · {gpsStatus}
                           </span>
                         </div>
@@ -627,7 +627,7 @@ export default function AddFarmPage() {
 
                   {/* Option 2: Manual Drawing Activation Toolbar */}
                   {selectedMode === "manual" && (
-                    <div className="relative mt-3 bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white p-3.5 rounded-2xl shadow-2xl flex items-center justify-between">
+                    <div className="relative mt-3 bg-white/95 backdrop-blur-md border border-slate-700 text-slate-900 p-3.5 rounded-2xl shadow-2xl flex items-center justify-between">
                       <div>
                         {!isManualDrawingActive ? (
                           <p className="text-xs font-bold text-amber-400">
@@ -669,7 +669,7 @@ export default function AddFarmPage() {
                               onClick={() => setIsManualDrawingActive(false)}
                               variant="outline"
                               size="sm"
-                              className="text-xs font-bold border-slate-600 text-slate-200 hover:bg-slate-800"
+                              className="text-xs font-bold border-slate-600 text-slate-900 hover:bg-slate-800"
                             >
                               Lock Drawing
                             </Button>
@@ -722,7 +722,7 @@ export default function AddFarmPage() {
                     placeholder="e.g. Sunrise Organic Plantation"
                     value={farmName}
                     onChange={(e) => setFarmName(e.target.value)}
-                    className="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                    className="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                   />
                 </div>
 
@@ -738,7 +738,7 @@ export default function AddFarmPage() {
                       setLocationAddress(e.target.value);
                     }}
                     placeholder="Auto-filled from boundary centroid"
-                    className="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white text-[11px]"
+                    className="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900 text-[11px]"
                   />
                 </div>
 
@@ -753,7 +753,7 @@ export default function AddFarmPage() {
                       required
                       value={areaAcres}
                       readOnly
-                      className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                      className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                     />
                   </div>
 
@@ -764,7 +764,7 @@ export default function AddFarmPage() {
                     <select
                       value={soilType}
                       onChange={(e) => setSoilType(e.target.value)}
-                      className="w-full h-10 px-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+                      className="w-full h-10 px-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
                     >
                       <option value="">Not recorded</option>
                       <option value="Loamy Soil">Loamy Soil</option>
@@ -777,11 +777,11 @@ export default function AddFarmPage() {
                 </div>
 
                 <WaterSources value={waterSource} onChange={setWaterSource} />
-                <label className="block space-y-1 text-slate-300">
+                <label className="block space-y-1 text-slate-900">
                   Irrigation information
                   <textarea value={irrigationDetails} maxLength={1000} onChange={(e) => setIrrigationDetails(e.target.value)}
                     placeholder="e.g. Drip irrigation every three days"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm text-white focus:ring-2 focus:ring-emerald-500" />
+                    className="w-full rounded-xl border border-slate-700 bg-white p-3 text-sm text-slate-900 focus:ring-2 focus:ring-emerald-500" />
                 </label>
 
                 {saveError && <p role="alert" className="text-sm font-semibold text-rose-600">{saveError}</p>}

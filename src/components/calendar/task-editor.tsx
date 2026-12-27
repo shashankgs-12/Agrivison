@@ -14,7 +14,7 @@ export function Modal({title,onClose,children}:{title:string;onClose:()=>void;ch
   },[]);
   return <dialog ref={ref} aria-labelledby={titleId} onCancel={e=>{e.preventDefault();onClose();}}
     onClick={e=>{if(e.target===e.currentTarget) onClose();}}
-    className="fixed inset-0 m-auto max-h-[90dvh] w-[min(44rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl border border-emerald-800 bg-[#14231c] p-0 text-zinc-100 shadow-2xl backdrop:bg-black/70">
+    className="fixed inset-0 m-auto max-h-[90dvh] w-[min(44rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/40">
     <div className="p-4 sm:p-6">
       <div className="mb-5 flex items-center justify-between gap-3"><h2 id={titleId} className="text-xl font-bold">{title}</h2>
         <button type="button" aria-label="Close dialog" className={secondaryClass} onClick={onClose}><X size={18}/></button></div>
@@ -57,10 +57,10 @@ export function TaskEditor({initial,farms,crops,onClose,onSave,editing}:{
       <fieldset><legend className="mb-2 font-semibold">Activity category</legend>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {categories.map(([key,name,desc,color])=><button key={key} type="button" aria-pressed={task.category===key}
-            onClick={()=>set("category",key)} className={"flex min-h-14 items-center gap-3 rounded-xl border p-3 text-left transition "+(task.category===key?"border-emerald-400 bg-emerald-950":"border-emerald-900 bg-[#192a22] hover:border-emerald-700")}>
+            onClick={()=>set("category",key)} className={"flex min-h-14 items-center gap-3 rounded-xl border p-3 text-left transition "+(task.category===key?"border-emerald-500 bg-emerald-50":"border-slate-200 bg-white hover:border-slate-400")}>
             <span className="rounded-lg p-2" style={{color,backgroundColor:color+"20"}}><CategoryIcon category={key}/></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{name}</span><span className="block text-xs text-zinc-400">{desc}</span></span>
-            {task.category===key&&<Check size={16} className="text-emerald-300"/>}
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{name}</span><span className="block text-xs text-slate-600">{desc}</span></span>
+            {task.category===key&&<Check size={16} className="text-emerald-700"/>}
           </button>)}
         </div>
       </fieldset>
@@ -73,7 +73,7 @@ export function TaskEditor({initial,farms,crops,onClose,onSave,editing}:{
       </div>
       <label className="block space-y-1 text-sm">Time zone<input required className={fieldClass} value={task.timeZone} onChange={e=>set("timeZone",e.target.value)} placeholder="Asia/Kolkata"/></label>
       <fieldset><legend className="mb-2 font-semibold">Priority</legend><div className="grid grid-cols-3 gap-2">
-        {([["LOW","Low","text-emerald-300"],["MEDIUM","Medium","text-amber-300"],["HIGH","High","text-rose-300"]] as const).map(([v,label,color])=><button type="button" key={v} aria-pressed={task.priority===v} onClick={()=>set("priority",v)} className={`flex min-h-11 items-center justify-center gap-1 rounded-xl border ${color} `+(task.priority===v?"border-current bg-white/5":"border-emerald-900")}><AlertTriangle size={15}/>{label}</button>)}
+        {([["LOW","Low","text-emerald-700"],["MEDIUM","Medium","text-amber-800"],["HIGH","High","text-rose-700"]] as const).map(([v,label,color])=><button type="button" key={v} aria-pressed={task.priority===v} onClick={()=>set("priority",v)} className={`flex min-h-11 items-center justify-center gap-1 rounded-xl border ${color} `+(task.priority===v?"border-current bg-emerald-50":"border-slate-200")}><AlertTriangle size={15}/>{label}</button>)}
       </div></fieldset>
       <fieldset><legend className="mb-2 font-semibold">Task colour</legend>
         <div className="flex flex-wrap gap-2">
@@ -83,8 +83,8 @@ export function TaskEditor({initial,farms,crops,onClose,onSave,editing}:{
             {!custom&&task.color===color&&<Check className="text-[#102019]" size={18}/>}</button>)}
           <button type="button" aria-pressed={custom} className={secondaryClass+(custom?" border-emerald-300":"")} onClick={()=>{setCustom(true);setHex(selectedColor);set("color",selectedColor);}}>Custom</button>
         </div>
-        <p className="mt-2 text-xs text-zinc-400">Selected · {custom?"Custom":!task.color?"Category default":palette.find(p=>p[1]===task.color)?.[0]||"Custom"}</p>
-        {custom&&<div className="mt-3 space-y-2 rounded-xl border border-emerald-900 p-3">
+        <p className="mt-2 text-xs text-slate-600">Selected · {custom?"Custom":!task.color?"Category default":palette.find(p=>p[1]===task.color)?.[0]||"Custom"}</p>
+        {custom&&<div className="mt-3 space-y-2 rounded-xl border border-slate-200 p-3">
           <label className="block text-sm">Hue<input type="range" min="0" max="360" value={hue} onChange={e=>{const h=Number(e.target.value);setHue(h);setCustomHue(h,light);}} className="block w-full accent-emerald-400"/></label>
           <label className="block text-sm">Lightness<input type="range" min="20" max="80" value={light} onChange={e=>{const l=Number(e.target.value);setLight(l);setCustomHue(hue,l);}} className="block w-full accent-emerald-400"/></label>
           <label className="block text-sm">Hex colour<input className={fieldClass} value={hex} maxLength={7} onChange={e=>{setHex(e.target.value);set("color",e.target.value);}}/></label>
@@ -103,8 +103,8 @@ export function TaskEditor({initial,farms,crops,onClose,onSave,editing}:{
           </select></label>
       </div>
       <label className="block space-y-1 text-sm">Notes<textarea maxLength={4000} className={fieldClass} value={task.notes} onChange={e=>set("notes",e.target.value)}/></label>
-      {error&&<p role="alert" className="text-sm text-rose-300">{error}</p>}
-      {editing&&<p className="text-xs text-zinc-400">Changes apply to the entire recurring series. Status changes apply to one occurrence.</p>}
+      {error&&<p role="alert" className="text-sm text-rose-700">{error}</p>}
+      {editing&&<p className="text-xs text-slate-600">Changes apply to the entire recurring series. Status changes apply to one occurrence.</p>}
       <div className="flex justify-end gap-2"><button type="button" disabled={busy} className={secondaryClass} onClick={onClose}>Cancel</button><button disabled={busy} className={primaryClass}>{busy?"Saving…":"Save task"}</button></div>
     </form>
   </Modal>;

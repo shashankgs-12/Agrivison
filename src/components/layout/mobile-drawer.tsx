@@ -110,10 +110,11 @@ export function MobileDrawer() {
   return (
       <div className="md:hidden fixed inset-0 z-50 flex animate-fade-in" role="dialog" aria-modal="true" aria-label="Mobile Navigation Drawer">
       {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+      <button
+        type="button"
+        className="mobile-drawer-backdrop fixed inset-0 cursor-default bg-slate-950/35 backdrop-blur-[2px] transition-opacity"
         onClick={closeMobileMenu}
-        aria-hidden="true"
+        aria-label="Close navigation menu"
       />
 
       {/* Drawer Panel */}
@@ -144,6 +145,7 @@ export function MobileDrawer() {
             </Link>
 
             <button
+              type="button"
               onClick={closeMobileMenu}
               className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-900 transition-colors cursor-pointer"
               aria-label="Close menu"

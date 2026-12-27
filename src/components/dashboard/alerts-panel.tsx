@@ -45,7 +45,7 @@ export function AlertsPanel() {
             <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
               {copy.noAlerts}
             </p>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-600">
               {copy.healthyCrops}
             </p>
           </div>

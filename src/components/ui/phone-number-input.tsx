@@ -263,7 +263,7 @@ export function PhoneNumberInput({
           </span>
           <span className="text-sm font-bold tracking-tight">{selectedCountry.dial}</span>
           <ChevronDown
-            className={`h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:text-emerald-600 dark:group-hover:text-emerald-300 ${countryMenuOpen ? "rotate-180" : ""}`}
+            className={`h-4 w-4 shrink-0 text-slate-600 transition-transform group-hover:text-emerald-600 dark:group-hover:text-emerald-300 ${countryMenuOpen ? "rotate-180" : ""}`}
             aria-hidden="true"
           />
         </button>
@@ -284,7 +284,7 @@ export function PhoneNumberInput({
                   : undefined,
               maxHeight: countryMenuPosition.maxHeight,
             }}
-            className="z-[100] flex max-w-[calc(100vw_-_1.5rem)] flex-col overflow-hidden rounded-2xl border border-emerald-900/20 bg-white shadow-[0_18px_48px_rgba(2,6,23,0.38)] ring-1 ring-black/5 dark:border-slate-700/90 dark:bg-slate-900 dark:ring-white/5"
+            className="z-[100] flex max-w-[calc(100vw_-_1.5rem)] flex-col overflow-hidden rounded-2xl border border-slate-200/20 bg-white shadow-[0_18px_48px_rgba(2,6,23,0.38)] ring-1 ring-black/5 dark:border-slate-700/90 dark:bg-slate-900 dark:ring-white/5"
           >
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-3.5 py-2.5 dark:border-slate-800">
               <div className="text-sm font-bold text-slate-900 dark:text-white">
@@ -298,7 +298,7 @@ export function PhoneNumberInput({
             <div className="shrink-0 p-2.5 pb-2">
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
                   aria-hidden="true"
                 />
                 <input
@@ -332,13 +332,13 @@ export function PhoneNumberInput({
                       countryOptionRefs.current[firstCountry.code]?.focus();
                     }
                   }}
-                  className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
+                  className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-900 dark:placeholder:text-slate-500"
                 />
               </div>
             </div>
 
             <div className="shrink-0 px-2.5 pb-2">
-              <div className="mb-1.5 flex items-center gap-1.5 px-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+              <div className="mb-1.5 flex items-center gap-1.5 px-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-600 dark:text-slate-500">
                 <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                 Popular
               </div>
@@ -363,10 +363,10 @@ export function PhoneNumberInput({
             </div>
 
             <div className="flex shrink-0 items-center justify-between border-t border-slate-100 px-3.5 py-1.5 dark:border-slate-800">
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-600 dark:text-slate-500">
                 {countrySearch ? "Search results" : "All countries"}
               </span>
-              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+              <span className="text-[10px] font-medium text-slate-600 dark:text-slate-500">
                 {filteredCountries.length} found
               </span>
             </div>
@@ -435,13 +435,13 @@ export function PhoneNumberInput({
                 })
               ) : (
                 <div className="flex flex-col items-center px-4 py-7 text-center">
-                  <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                  <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-500">
                     <Globe className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                     No country found
                   </span>
-                  <span className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+                  <span className="mt-1 text-xs text-slate-600 dark:text-slate-500">
                     Try a country name or calling code
                   </span>
                 </div>

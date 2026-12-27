@@ -94,7 +94,7 @@ export default function LanguageSettingsPage() {
             <select
               value={preferences[mod.key]}
               onChange={(e) => setPreference(mod.key, e.target.value)}
-              className="h-10 px-3 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white"
+              className="h-10 px-3 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-900"
             >
               {SUPPORTED_LANGUAGES.map((lang) => (
                 <option key={lang.code} value={lang.code}>
