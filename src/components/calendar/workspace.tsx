@@ -113,7 +113,7 @@ export function CalendarWorkspace() {
     ["Total Farm Activities",query.data?.stats.total,Tractor,"text-emerald-700","All"],
   ] as const;
   const showFilter=(f:Filter)=>{setFilter(f);setPage(1);setView("List");setAnchor(today);};
-  const eventChip=(e:TaskEvent,compact=false)=><button key={e.id+e.date} type="button" onClick={ev=>{ev.stopPropagation();setDetail(e);}}
+  const eventChip=(e:TaskEvent,compact=false)=><button key={e.id+e.date} type="button" onClick={ev=>{ev.stopPropagation();setSelectedDate(e.date);setPanelOpen(true);setDetail(e);}}
     className={"flex w-full min-w-0 items-center gap-1.5 rounded-lg text-left transition hover:brightness-125 "+(compact?"px-1.5 py-1 text-[11px]":"px-3 py-2 text-sm")}
     style={{backgroundColor:taskColor(e.category,e.color)+"26",color:"#203328",borderLeft:"3px solid "+taskColor(e.category,e.color)}}>
     <span style={{color:taskColor(e.category,e.color)}}><CategoryIcon category={e.category} size={compact?12:18}/></span>
@@ -151,15 +151,15 @@ export function CalendarWorkspace() {
         view==="Month"?<>
           <div className="grid grid-cols-7 gap-1 text-center text-xs text-slate-600">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=><span key={d} className="py-2">{d}</span>)}</div>
           <div className="grid grid-cols-7 gap-1">
-            {dates.map(d=>{const entries=forDate(d);return <div key={d} className={"min-h-12 min-w-0 rounded-lg border p-1 sm:min-h-24 "+(d===selectedDate?"border-emerald-400 bg-emerald-50":"border-slate-200 bg-slate-50")}>
+            {dates.map(d=>{const entries=forDate(d);return <div key={d} onClick={()=>{setSelectedDate(d);setPanelOpen(true);}} className={"min-h-12 min-w-0 cursor-pointer rounded-lg border p-1 transition-[border-color,background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none sm:min-h-24 "+(d===selectedDate?"border-emerald-500 bg-emerald-50 shadow-sm shadow-emerald-900/5":"border-slate-200 bg-slate-50 hover:border-emerald-300 hover:bg-emerald-50/60")}>
               <button type="button" aria-label={displayDate(d)+", "+entries.length+" activities"} aria-pressed={d===selectedDate}
                 onClick={()=>{setSelectedDate(d);setPanelOpen(true);}} className={"flex min-h-8 w-full items-center rounded-md px-1 text-left text-xs font-semibold sm:text-sm "+(d===today?"text-emerald-700":d.slice(0,7)!==anchor.slice(0,7)?"text-slate-500":"text-slate-900")}>{Number(d.slice(-2))}{d===today&&<span className="ml-1 h-1.5 w-1.5 rounded-full bg-emerald-500"/>}</button>
               <div className="hidden space-y-1 sm:block">{entries.slice(0,2).map(e=>eventChip(e,true))}{entries.length>2&&<button className="text-xs text-emerald-700" onClick={()=>{setSelectedDate(d);setPanelOpen(true);}}>+{entries.length-2} more</button>}</div>
-              <div className="flex flex-wrap gap-0.5 sm:hidden">{entries.slice(0,5).map(e=><span key={e.id+e.date} className="h-1.5 w-1.5 rounded-full" style={{backgroundColor:taskColor(e.category,e.color)}}/>)}</div>
+              <div className="pointer-events-none flex flex-wrap gap-0.5 sm:hidden">{entries.slice(0,5).map(e=><span key={e.id+e.date} className="h-1.5 w-1.5 rounded-full" style={{backgroundColor:taskColor(e.category,e.color)}}/>)}</div>
             </div>;})}
           </div>
         </>:view==="Week"||view==="Day"?<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {dates.map(d=><div key={d} className="min-w-0 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          {dates.map(d=><div key={d} onClick={()=>{setSelectedDate(d);setPanelOpen(true);}} className="min-w-0 cursor-pointer space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 transition-[border-color,background-color,box-shadow] duration-150 ease-out hover:border-emerald-300 hover:bg-emerald-50/60 motion-reduce:transition-none">
             <button className="font-semibold text-emerald-800" onClick={()=>{setSelectedDate(d);setPanelOpen(true);}}>{displayDate(d,{weekday:"short",day:"numeric",month:"short"})}</button>
             {forDate(d).map(e=>eventChip(e))}<button className="text-xs text-emerald-700" onClick={()=>add(d)}>+ Add task</button>
           </div>)}</div>:
